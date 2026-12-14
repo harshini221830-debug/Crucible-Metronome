@@ -1,0 +1,199 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+
+    <title>Crucible Metronome</title>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <main class="game-container">
+
+        
+<!-- ATTRACTIVE MAIN MENU -->
+<section id="mainMenu" class="screen">
+
+    <div class="forge-background">
+        <div class="forge-glow"></div>
+        <div class="spark spark-one"></div>
+        <div class="spark spark-two"></div>
+        <div class="spark spark-three"></div>
+    </div>
+
+    <nav class="home-navbar">
+        <div class="nav-logo">🔥 CRUCIBLE</div>
+        <div class="nav-label">METRONOME • THE FORGE AWAKENS</div>
+    </nav>
+
+    <div class="hero-content">
+
+        <div class="hero-tag">
+            <span class="live-dot"></span>
+            AN EPIC FORGE ADVENTURE
+        </div>
+
+        <h1>
+            CRUCIBLE
+            <span>METRONOME</span>
+        </h1>
+
+        <p class="hero-description">
+            Master the rhythm. Conquer the furnace.
+            Survive the heat and become the ultimate
+            Forge Keeper.
+        </p>
+
+        <div class="hero-buttons">
+            <button id="playBtn" class="hero-play-btn">
+                <span>▶</span> PLAY NOW
+            </button>
+
+            <button id="instructionsBtn" class="hero-info-btn">
+                HOW TO PLAY
+            </button>
+        </div>
+
+        <div class="hero-stats">
+            <div>
+                <strong>08</strong>
+                <span>CHALLENGING LEVELS</span>
+            </div>
+
+            <div>
+                <strong>03</strong>
+                <span>PLAYER LIVES</span>
+            </div>
+
+            <div>
+                <strong>∞</strong>
+                <span>FORGE ADVENTURE</span>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="hero-bottom">
+        <span>MOVE • JUMP • SURVIVE</span>
+        <span>THE FORGE IS WAITING FOR YOU</span>
+    </div>
+
+    <div id="instructions" class="instructions hidden">
+        <h3>HOW TO PLAY</h3>
+        <p>Move using LEFT and RIGHT arrow keys or A and D.</p>
+        <p>Jump using SPACE, W or UP arrow.</p>
+        <p>Avoid lava and dangerous machinery.</p>
+        <p>Reach the glowing exit to complete each level.</p>
+        <button id="backBtn" class="secondary-btn">BACK</button>
+    </div>
+
+</section>
+
+        <!-- LEVEL SELECTION -->
+        <section id="levelMenu" class="screen hidden">
+
+            <h2>SELECT YOUR LEVEL</h2>
+
+            <p>Complete levels to unlock new challenges.</p>
+
+            <div id="levelGrid" class="level-grid"></div>
+
+            <button id="levelBackBtn" class="secondary-btn">
+                BACK TO MENU
+            </button>
+
+        </section>
+
+        <!-- GAME SCREEN -->
+        <section id="gameScreen" class="hidden">
+
+            <header class="game-header">
+
+                <span id="levelName">LEVEL 1</span>
+
+                <span id="scoreDisplay">SCORE: 0</span>
+
+                <span id="livesDisplay">LIVES: 3</span>
+
+            </header>
+
+            <div class="canvas-wrapper">
+
+                <canvas id="gameCanvas"
+                        width="1000"
+                        height="550">
+                </canvas>
+
+            </div>
+
+            <div class="game-info">
+
+                <span id="gravityDisplay">GRAVITY: DOWN</span>
+
+                <span id="actionDisplay">ACTIONS: 0</span>
+
+            </div>
+
+            <!-- MOBILE CONTROLS -->
+            <div class="mobile-controls">
+
+                <button id="leftBtn" class="direction-btn">
+                    ◀
+                </button>
+
+                <button id="jumpBtn" class="action-btn">
+                    JUMP
+                </button>
+
+                <button id="rightBtn" class="direction-btn">
+                    ▶
+                </button>
+
+            </div>
+
+            <p id="message">Reach the glowing exit!</p>
+
+            <div class="game-buttons">
+
+                <button id="restartBtn">RESTART</button>
+
+                <button id="homeBtn">MAIN MENU</button>
+
+            </div>
+
+        </section>
+
+        <!-- RESULT SCREEN -->
+        <section id="resultScreen" class="screen hidden">
+
+            <h1 id="resultTitle">LEVEL COMPLETE!</h1>
+
+            <p id="resultMessage"></p>
+
+            <button id="nextLevelBtn" class="primary-btn">
+                NEXT LEVEL
+            </button>
+
+            <button id="resultMenuBtn" class="secondary-btn">
+                MAIN MENU
+            </button>
+
+        </section>
+
+    </main>
+
+    <script src="js/levels.js"></script>
+<script src="js/input.js"></script>
+<script src="js/player.js"></script>
+<script src="js/platforms.js"></script>
+<script src="js/physics.js"></script>
+<script src="js/effects.js"></script>
+<script src="js/main.js"></script>
+
+</body>
+</html>
