@@ -901,3 +901,17 @@ canvas {
     touch-action: none;
     user-select: none;
 }
+
+/* MOBILE GAME LAYOUT */
+
+@media (max-width: 600px) {
+    canvas {
+        width: 100%;
+        height: auto;
+        border-radius: 6px;
+    }
+
+    body {
+        overflow-x: hidden;
+    }
+}
