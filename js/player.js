@@ -87,7 +87,7 @@ ctx.shadowBlur = 0;
         ctx.fillRect(this.x + 22, this.y - 7, 4, 4);
 
         // Glowing outline
-        ctx.strokeStyle = "#ff7a21";
+        ctx.strokeStyle = "#ffd08a";
         ctx.lineWidth = 2;
         ctx.strokeRect(
             this.x,
