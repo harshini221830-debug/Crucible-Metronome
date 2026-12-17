@@ -83,8 +83,8 @@ ctx.shadowBlur = 0;
 
         // Eyes
         ctx.fillStyle = "#24110a";
-        ctx.fillRect(this.x + 10, this.y - 7, 4, 4);
-        ctx.fillRect(this.x + 22, this.y - 7, 4, 4);
+       ctx.fillRect(this.x + 10, this.y - 7, 5, 5);
+ctx.fillRect(this.x + 22, this.y - 7, 5, 5);
 
         // Glowing outline
         ctx.strokeStyle = "#ffd08a";
