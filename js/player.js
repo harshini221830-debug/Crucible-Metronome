@@ -7,7 +7,7 @@ class Player {
         this.width = 36;
         this.height = 48;
 
-        this.speed = 300;
+        this.speed = 320;
         this.jumpPower = 650;
         this.gravity = 1600;
 
