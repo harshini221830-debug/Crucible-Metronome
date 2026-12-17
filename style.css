@@ -866,3 +866,29 @@ button {
         animation: none;
     }
 }
+
+/* SMALL LEVEL CARD IMPROVEMENTS */
+
+.level-card {
+    position: relative;
+    overflow: hidden;
+    letter-spacing: 0.4px;
+}
+
+.level-card h3 {
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    text-shadow: 0 0 8px rgba(255, 173, 67, 0.4);
+}
+
+.level-card:not(:disabled) {
+    box-shadow: 0 4px 12px rgba(255, 120, 30, 0.12);
+}
+
+.level-card:disabled {
+    filter: grayscale(0.5);
+}
+
+.level-card:not(:disabled):hover {
+    border-color: #ffd08a;
+}
