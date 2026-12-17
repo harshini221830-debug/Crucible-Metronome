@@ -73,7 +73,7 @@ ctx.fillStyle = this.color;
 ctx.shadowBlur = 0;
 
         // Player head
-        ctx.fillStyle = "#ffd39a";
+        ctx.fillStyle = "#ffe0b5";
         ctx.fillRect(
             this.x + 5,
             this.y - 13,
