@@ -61,7 +61,7 @@ this.velocityX = 0;
         // Player body
         // Draw glowing player body
 ctx.shadowColor = "#ff7a21";
-ctx.shadowBlur = 12;
+ctx.shadowBlur = 15;
 ctx.fillStyle = this.color;
         ctx.fillRect(
             this.x,
