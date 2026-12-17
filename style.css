@@ -298,16 +298,69 @@ button {
 
 /* GAME ACTION BUTTONS */
 
+
 #restartBtn,
 #homeBtn {
-    padding: 12px 25px;
+    padding: 13px 28px;
     margin: 8px;
     border: 1px solid #ff8a36;
-    border-radius: 8px;
-    background: #38251d;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #38251d, #5a301d);
     color: white;
     font-weight: bold;
+    font-size: 15px;
+    cursor: pointer;
+    transition: all 0.3s ease;
 }
+
+#restartBtn:hover,
+#homeBtn:hover {
+    background: linear-gradient(135deg, #ffb347, #ff5e18);
+    color: #1a0d07;
+    transform: translateY(-3px);
+    box-shadow: 0 5px 15px rgba(255, 138, 54, 0.35);
+}
+
+#nextLevelBtn,
+#resultMenuBtn {
+    padding: 14px 28px;
+    margin: 10px;
+    border: none;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #ffb347, #ff5e18);
+    color: #1a0d07;
+    font-weight: bold;
+    font-size: 15px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+#nextLevelBtn:hover,
+#resultMenuBtn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 6px 18px rgba(255, 126, 35, 0.4);
+    filter: brightness(1.15);
+}
+
+#restartBtn:active,
+#homeBtn:active,
+#nextLevelBtn:active,
+#resultMenuBtn:active {
+    transform: scale(0.96);
+}
+
+@media (max-width: 600px) {
+    #restartBtn,
+    #homeBtn,
+    #nextLevelBtn,
+    #resultMenuBtn {
+        width: min(85%, 280px);
+        padding: 14px 18px;
+        margin: 8px auto;
+        font-size: 14px;
+    }
+}
+
 
 /* RESULT SCREEN */
 
