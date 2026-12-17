@@ -121,13 +121,14 @@ button {
     color: #f5d1b2;
 }
 
+
 /* LEVEL SELECTION */
 
 #levelMenu {
     width: 100%;
     min-height: 100vh;
-    padding: 35px 20px;
-    background: #17151b;
+    padding: 40px 20px;
+    background: radial-gradient(circle at top, #38251f, #17151b 65%);
     color: white;
     text-align: center;
     overflow-y: auto;
@@ -136,13 +137,15 @@ button {
 #levelMenu h1,
 #levelMenu h2 {
     color: #ffad43;
-    font-size: clamp(25px, 4vw, 38px);
-    margin-bottom: 12px;
+    font-size: clamp(26px, 4vw, 40px);
+    margin-bottom: 15px;
+    text-shadow: 0 0 12px rgba(255, 140, 40, 0.3);
 }
 
 #levelMenu p {
-    color: #d9bba5;
-    margin-bottom: 20px;
+    color: #e2c4ae;
+    margin-bottom: 25px;
+    font-size: 16px;
 }
 
 /* LEVEL GRID */
@@ -151,10 +154,10 @@ button {
 .level-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 18px;
+    gap: 22px;
     width: 100%;
-    max-width: 850px;
-    margin: 25px auto;
+    max-width: 900px;
+    margin: 30px auto;
 }
 
 /* LEVEL CARDS */
@@ -164,37 +167,74 @@ button {
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 10px;
-    min-height: 135px;
-    padding: 18px;
-    background: linear-gradient(145deg, #38251f, #211918);
+    gap: 12px;
+    min-height: 155px;
+    padding: 22px;
+    background: linear-gradient(145deg, #432a20, #211918);
     color: #ffffff;
-    border: 2px solid #ff7a21;
-    border-radius: 12px;
+    border: 2px solid #ff8733;
+    border-radius: 16px;
     cursor: pointer;
     font-size: 16px;
-    transition: 0.2s;
+    transition: transform 0.3s ease,
+                box-shadow 0.3s ease,
+                background 0.3s ease,
+                border-color 0.3s ease;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.25);
 }
 
 .level-card h3 {
-    color: #ffad43;
-    font-size: 19px;
+    color: #ffbd62;
+    font-size: 20px;
+    margin: 0;
 }
 
 .level-card span {
     color: #ffffff;
+    font-size: 14px;
 }
 
 .level-card:disabled {
-    opacity: 0.5;
+    opacity: 0.45;
     cursor: not-allowed;
     border-color: #66534b;
+    box-shadow: none;
 }
 
 .level-card:not(:disabled):hover {
-    background: #59301c;
-    transform: translateY(-3px);
-    box-shadow: 0 0 18px rgba(255, 120, 30, 0.35);
+    background: linear-gradient(145deg, #63351e, #382019);
+    border-color: #ffc16b;
+    transform: translateY(-6px) scale(1.02);
+    box-shadow: 0 10px 25px rgba(255, 120, 30, 0.3);
+}
+
+.level-card:not(:disabled):active {
+    transform: scale(0.97);
+}
+
+.level-card:focus-visible {
+    outline: 3px solid #ffd18a;
+    outline-offset: 4px;
+}
+
+/* MOBILE LEVEL GRID */
+
+@media (max-width: 600px) {
+    #levelMenu {
+        padding: 30px 15px;
+    }
+
+    #levelGrid,
+    .level-grid {
+        grid-template-columns: 1fr;
+        gap: 15px;
+        max-width: 380px;
+    }
+
+    .level-card {
+        min-height: 125px;
+        padding: 18px;
+    }
 }
 
 /* GAME SCREEN */
