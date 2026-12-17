@@ -50,7 +50,7 @@ this.velocityX = 0;
 
     draw(ctx) {
         // Player shadow
-        ctx.fillStyle = "rgba(0,0,0,0.35)";
+        ctx.fillStyle = "rgba(0,0,0,0.5)";
         ctx.fillRect(
             this.x + 5,
             this.y + this.height - 4,
