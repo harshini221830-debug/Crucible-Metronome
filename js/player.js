@@ -19,7 +19,8 @@ class Player {
     }
 
     update(deltaTime) {
-        this.velocityX = 0;
+        // Reset horizontal movement before checking controls
+this.velocityX = 0;
 
         if (Input.left) {
             this.velocityX = -this.speed;
