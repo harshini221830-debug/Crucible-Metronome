@@ -59,13 +59,18 @@ this.velocityX = 0;
         );
 
         // Player body
-        ctx.fillStyle = this.color;
+        // Draw glowing player body
+ctx.shadowColor = "#ff7a21";
+ctx.shadowBlur = 12;
+ctx.fillStyle = this.color;
         ctx.fillRect(
             this.x,
             this.y,
             this.width,
             this.height
         );
+        // Reset shadow
+ctx.shadowBlur = 0;
 
         // Player head
         ctx.fillStyle = "#ffd39a";
