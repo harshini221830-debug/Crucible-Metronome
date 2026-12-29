@@ -212,10 +212,18 @@ export class GameEngine {
   }
 
   render() {
+    const level = this.levelManager.currentLevel;
+    const isSynced = Math.abs(this.metronome.bpm - level.bpm) <= 4;
+    const cycleAngle = (this.metronome.beatIndex + this.metronome.phase) * Math.PI;
+    const platformOffset = Math.sin(cycleAngle) * 28;
+
     this.renderer.render({
-      level: this.levelManager.currentLevel,
+      level,
       phase: this.metronome.phase,
       bpm: this.metronome.bpm,
+      targetBpm: level.bpm,
+      isSynced,
+      platformOffset,
       weightPosition: this.metronome.weightPosition,
       weightFeedback: this.metronome.weightFeedbackTimer,
       isDraggingWeight: this.isDraggingWeight,

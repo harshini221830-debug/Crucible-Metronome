@@ -111,6 +111,9 @@ export class Renderer {
     level,
     phase,
     bpm = 80,
+    targetBpm = 80,
+    isSynced = true,
+    platformOffset = 0,
     weightPosition = 0.65,
     weightFeedback = 0,
     isDraggingWeight = false,
@@ -143,8 +146,8 @@ export class Renderer {
     // 5. Molten-slag channels
     this.drawSlagChannels(env, beatPulse);
 
-    // 6. Metal platforms with rivets & glowing trim
-    this.drawMetalPlatforms(env, accent);
+    // 6. Moving metal platforms controlled by the metronome
+    this.drawMetalPlatforms(env, accent, platformOffset, isSynced);
 
     // 7. Central Metronome & Crucible Core
     const cx = width / 2;
@@ -260,6 +263,16 @@ export class Renderer {
     ctx.fillStyle = '#98a2b3';
     ctx.font = '14px "Segoe UI", sans-serif';
     ctx.fillText(`Target Score: ${level.targetScore}  |  Beats Left: ${beatsRemaining}`, 24, 56);
+
+    // Target vs Actual Cadence readout
+    ctx.textAlign = 'right';
+    ctx.fillStyle = '#eef2f7';
+    ctx.font = '600 14px "Segoe UI", sans-serif';
+    ctx.fillText(`Target Cadence: ${targetBpm} BPM  |  Actual: ${bpm} BPM`, width - 24, 34);
+    ctx.fillStyle = isSynced ? '#4ade80' : '#ff9e2c';
+    ctx.font = '700 12px "Segoe UI", sans-serif';
+    ctx.fillText(isSynced ? '● PLATFORMS SYNCED' : '○ ADJUST WEIGHT TO SYNC', width - 24, 54);
+    ctx.textAlign = 'left';
 
     this.drawGauge(24, height - 54, 200, 12, player.heat / 100, '#ff6b2b', 'CRUCIBLE HEAT');
     this.drawGauge(width - 224, height - 54, 200, 12, player.integrity / 100, '#4ade80', 'INTEGRITY');
@@ -434,19 +447,24 @@ export class Renderer {
     ctx.globalAlpha = 1;
   }
 
-  drawMetalPlatforms(env, accent) {
+  drawMetalPlatforms(env, accent, platformOffset = 0, isSynced = true) {
     const { ctx, width } = this;
-    const py = env.platformY;
+    const basePy = env.platformY;
     const platW = 210;
     const platH = 16;
+    const trimColor = isSynced ? '#4ade80' : accent;
 
-    const positions = [50, width - 50 - platW];
-    positions.forEach((px) => {
+    const platforms = [
+      { x: 50 + platformOffset * 0.5, y: basePy + platformOffset },
+      { x: width - 50 - platW - platformOffset * 0.5, y: basePy - platformOffset },
+    ];
+
+    platforms.forEach(({ x: px, y: py }) => {
       ctx.fillStyle = env.metalDark;
       ctx.fillRect(px, py, platW, platH);
 
-      ctx.fillStyle = accent;
-      ctx.fillRect(px, py, platW, 2);
+      ctx.fillStyle = trimColor;
+      ctx.fillRect(px, py, platW, 2.5);
 
       // Rivets
       ctx.fillStyle = env.metalLight;
