@@ -1,6 +1,8 @@
 /**
  * 2D HTML5 Canvas renderer for Crucible Metronome.
- * Draws the forge backdrop, metronome ring & pendulum, gauges, and spark particles.
+ * Renders a fantasy foundry environment tailored to each of the 5 levels:
+ * glowing furnaces, metal platforms, molten-slag channels, swaying chains,
+ * industrial gears/girders, and the metronome crucible core.
  */
 export class Renderer {
   constructor(canvas) {
@@ -9,6 +11,7 @@ export class Renderer {
     this.width = canvas.width;
     this.height = canvas.height;
     this.particles = [];
+    this.animTime = 0;
   }
 
   spawnSparks(count, color) {
@@ -16,14 +19,14 @@ export class Renderer {
     const cy = this.height / 2 + 10;
     for (let i = 0; i < count; i++) {
       const angle = Math.random() * Math.PI * 2;
-      const speed = 80 + Math.random() * 200;
+      const speed = 80 + Math.random() * 210;
       this.particles.push({
         x: cx,
         y: cy,
         vx: Math.cos(angle) * speed,
-        vy: Math.sin(angle) * speed - 40,
-        life: 0.5 + Math.random() * 0.4,
-        maxLife: 0.9,
+        vy: Math.sin(angle) * speed - 45,
+        life: 0.5 + Math.random() * 0.45,
+        maxLife: 0.95,
         size: 2 + Math.random() * 3,
         color,
       });
@@ -31,11 +34,12 @@ export class Renderer {
   }
 
   updateParticles(deltaSec) {
+    this.animTime += deltaSec;
     for (let i = this.particles.length - 1; i >= 0; i--) {
       const p = this.particles[i];
       p.x += p.vx * deltaSec;
       p.y += p.vy * deltaSec;
-      p.vy += 260 * deltaSec; // gravity
+      p.vy += 260 * deltaSec;
       p.life -= deltaSec;
       if (p.life <= 0) {
         this.particles.splice(i, 1);
@@ -45,45 +49,62 @@ export class Renderer {
 
   renderIdle() {
     const { ctx, width, height } = this;
-    ctx.fillStyle = '#0b0e14';
+    const grad = ctx.createLinearGradient(0, 0, 0, height);
+    grad.addColorStop(0, '#161820');
+    grad.addColorStop(1, '#08090d');
+    ctx.fillStyle = grad;
     ctx.fillRect(0, 0, width, height);
   }
 
   render({ level, phase, beatPulse, beatsRemaining, player, feedbackText, feedbackColor }) {
     const { ctx, width, height } = this;
-    const accent = level ? level.accentColor : '#ff6b2b';
+    const env = level.environment;
+    const accent = level.accentColor || '#ff6b2b';
 
-    // Background gradient
-    const bg = ctx.createRadialGradient(width / 2, height / 2, 40, width / 2, height / 2, 480);
-    bg.addColorStop(0, '#1e2433');
-    bg.addColorStop(1, '#090b10');
+    // 1. Dark metallic foundry backdrop
+    const bg = ctx.createLinearGradient(0, 0, 0, height);
+    bg.addColorStop(0, env.bgTop);
+    bg.addColorStop(1, env.bgBottom);
     ctx.fillStyle = bg;
     ctx.fillRect(0, 0, width, height);
 
-    const cx = width / 2;
-    const cy = height / 2 + 10;
+    // 2. Industrial decorations: overhead girders & rotating gears
+    this.drawIndustrialDecor(env, phase);
 
-    // Outer target ring
-    const baseRadius = 115;
+    // 3. Glowing furnace(s)
+    this.drawFurnaces(env, beatPulse);
+
+    // 4. Hanging iron chains
+    this.drawChains(env, phase);
+
+    // 5. Molten-slag channels
+    this.drawSlagChannels(env, beatPulse);
+
+    // 6. Metal platforms with rivets & glowing trim
+    this.drawMetalPlatforms(env, accent);
+
+    // 7. Central Metronome & Crucible Core
+    const cx = width / 2;
+    const cy = height / 2 + 5;
+    const baseRadius = 112;
+
     ctx.beginPath();
     ctx.arc(cx, cy, baseRadius, 0, Math.PI * 2);
     ctx.strokeStyle = 'rgba(255, 255, 255, 0.14)';
     ctx.lineWidth = 6;
     ctx.stroke();
 
-    // Beat pulse ring
     if (beatPulse > 0) {
       ctx.beginPath();
       ctx.arc(cx, cy, baseRadius + (1 - beatPulse) * 28, 0, Math.PI * 2);
       ctx.strokeStyle = accent;
-      ctx.globalAlpha = beatPulse * 0.7;
+      ctx.globalAlpha = beatPulse * 0.75;
       ctx.lineWidth = 4;
       ctx.stroke();
       ctx.globalAlpha = 1;
     }
 
-    // Shrinking approach ring (1 -> 0 phase)
-    const approachRadius = baseRadius + (1 - phase) * 90;
+    const approachRadius = baseRadius + (1 - phase) * 88;
     ctx.beginPath();
     ctx.arc(cx, cy, approachRadius, 0, Math.PI * 2);
     ctx.strokeStyle = accent;
@@ -105,23 +126,23 @@ export class Renderer {
 
     // Metronome pendulum arm
     const swingAngle = Math.sin(phase * Math.PI * 2) * 0.55;
-    const armLen = 140;
+    const armLen = 136;
     const px = cx + Math.sin(swingAngle) * armLen;
     const py = cy - Math.cos(swingAngle) * armLen;
 
     ctx.beginPath();
     ctx.moveTo(cx, cy);
     ctx.lineTo(px, py);
-    ctx.strokeStyle = 'rgba(238, 242, 247, 0.45)';
+    ctx.strokeStyle = 'rgba(238, 242, 247, 0.5)';
     ctx.lineWidth = 3;
     ctx.stroke();
 
     ctx.beginPath();
     ctx.arc(px, py, 8, 0, Math.PI * 2);
-    ctx.fillStyle = '#f5b942';
+    ctx.fillStyle = '#ffd166';
     ctx.fill();
 
-    // Particles
+    // 8. Spark particles
     for (const p of this.particles) {
       ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
       ctx.fillStyle = p.color;
@@ -131,27 +152,205 @@ export class Renderer {
     }
     ctx.globalAlpha = 1;
 
-    // Top-left Level & Target info
+    // 9. HUD text & Gauges
     ctx.fillStyle = '#eef2f7';
     ctx.font = '600 16px "Segoe UI", sans-serif';
     ctx.textAlign = 'left';
-    ctx.fillText(`Level ${level.id}: ${level.name}`, 24, 34);
+    ctx.fillText(`Level ${level.id}: ${level.name} — ${env.name}`, 24, 34);
 
     ctx.fillStyle = '#98a2b3';
     ctx.font = '14px "Segoe UI", sans-serif';
     ctx.fillText(`Target Score: ${level.targetScore}  |  Beats Left: ${beatsRemaining}`, 24, 56);
 
-    // Gauges (Heat & Integrity)
     this.drawGauge(24, height - 54, 200, 12, player.heat / 100, '#ff6b2b', 'CRUCIBLE HEAT');
     this.drawGauge(width - 224, height - 54, 200, 12, player.integrity / 100, '#4ade80', 'INTEGRITY');
 
-    // Judgment feedback text
     if (feedbackText) {
       ctx.fillStyle = feedbackColor;
       ctx.font = '700 28px "Segoe UI", sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText(feedbackText, cx, cy - 155);
+      ctx.fillText(feedbackText, cx, cy - 150);
     }
+  }
+
+  drawIndustrialDecor(env, phase) {
+    const { ctx, width } = this;
+
+    // Overhead steel girder
+    ctx.fillStyle = env.metalDark;
+    ctx.fillRect(0, 0, width, 16);
+    ctx.fillStyle = env.metalLight;
+    ctx.fillRect(0, 14, width, 3);
+
+    // Side structural pillars
+    ctx.fillStyle = env.metalDark;
+    ctx.fillRect(0, 0, 26, this.height);
+    ctx.fillRect(width - 26, 0, 26, this.height);
+
+    // Rotating background gears
+    if (env.hasGears) {
+      this.drawGear(110, 120, 44, 10, this.animTime * 0.4 + phase * 0.2, env.metalLight);
+      this.drawGear(width - 110, 120, 44, 10, -this.animTime * 0.4 - phase * 0.2, env.metalLight);
+    }
+  }
+
+  drawGear(x, y, radius, teeth, angle, color) {
+    const { ctx } = this;
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(angle);
+    ctx.fillStyle = color;
+    ctx.globalAlpha = 0.28;
+
+    ctx.beginPath();
+    ctx.arc(0, 0, radius, 0, Math.PI * 2);
+    ctx.fill();
+
+    for (let i = 0; i < teeth; i++) {
+      const a = (i / teeth) * Math.PI * 2;
+      ctx.save();
+      ctx.rotate(a);
+      ctx.fillRect(-5, -radius - 9, 10, 12);
+      ctx.restore();
+    }
+
+    ctx.globalCompositeOperation = 'destination-out';
+    ctx.beginPath();
+    ctx.arc(0, 0, radius * 0.35, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  drawFurnaces(env, beatPulse) {
+    const { width } = this;
+    if (env.hasDualFurnace) {
+      this.drawSingleFurnace(150, 315, 110, 130, env, beatPulse);
+      this.drawSingleFurnace(width - 150, 315, 110, 130, env, beatPulse);
+    } else {
+      this.drawSingleFurnace(width / 2, 295, 150, 155, env, beatPulse);
+    }
+  }
+
+  drawSingleFurnace(cx, baseY, w, h, env, beatPulse) {
+    const { ctx } = this;
+    const x = cx - w / 2;
+    const y = baseY - h;
+
+    // Outer iron arch
+    ctx.fillStyle = env.metalDark;
+    ctx.beginPath();
+    ctx.roundRect(x, y, w, h, [w / 2, w / 2, 6, 6]);
+    ctx.fill();
+    ctx.strokeStyle = env.metalLight;
+    ctx.lineWidth = 3;
+    ctx.stroke();
+
+    // Inner glowing firebox
+    const fireW = w * 0.62;
+    const fireH = h * 0.58;
+    const fx = cx - fireW / 2;
+    const fy = baseY - fireH - 8;
+
+    const glow = ctx.createRadialGradient(cx, baseY - fireH * 0.4, 6, cx, baseY - fireH * 0.4, fireW * (0.8 + beatPulse * 0.25));
+    glow.addColorStop(0, '#fff3b0');
+    glow.addColorStop(0.45, env.furnaceGlow);
+    glow.addColorStop(1, 'rgba(0,0,0,0)');
+
+    ctx.fillStyle = glow;
+    ctx.beginPath();
+    ctx.roundRect(fx, fy, fireW, fireH, [fireW / 2, fireW / 2, 4, 4]);
+    ctx.fill();
+
+    // Furnace grate bars
+    ctx.strokeStyle = env.metalDark;
+    ctx.lineWidth = 3;
+    for (let i = 1; i <= 3; i++) {
+      const bx = fx + (fireW / 4) * i;
+      ctx.beginPath();
+      ctx.moveTo(bx, fy + 8);
+      ctx.lineTo(bx, baseY - 8);
+      ctx.stroke();
+    }
+  }
+
+  drawChains(env, phase) {
+    const { ctx, width } = this;
+    const count = env.chainCount;
+    const spacing = width / (count + 1);
+
+    for (let i = 1; i <= count; i++) {
+      const x = spacing * i;
+      const len = 70 + ((i * 37) % 85);
+      const sway = Math.sin(this.animTime * 2 + i + phase * Math.PI) * 5;
+
+      ctx.strokeStyle = env.metalLight;
+      ctx.lineWidth = 3;
+      ctx.setLineDash([6, 4]);
+      ctx.beginPath();
+      ctx.moveTo(x, 16);
+      ctx.quadraticCurveTo(x + sway * 0.5, 16 + len * 0.5, x + sway, 16 + len);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Chain hook/weight
+      ctx.fillStyle = env.metalLight;
+      ctx.beginPath();
+      ctx.arc(x + sway, 16 + len, 4, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  drawSlagChannels(env, beatPulse) {
+    const { ctx, width, height } = this;
+    const channelY = height - 86;
+
+    // Channel trough
+    ctx.fillStyle = '#07080b';
+    ctx.fillRect(26, channelY, width - 52, 22);
+
+    // Glowing molten slag
+    const slagGrad = ctx.createLinearGradient(0, channelY, 0, channelY + 22);
+    slagGrad.addColorStop(0, env.slagColor);
+    slagGrad.addColorStop(0.5, env.slagCore);
+    slagGrad.addColorStop(1, env.slagColor);
+
+    ctx.fillStyle = slagGrad;
+    ctx.globalAlpha = 0.78 + beatPulse * 0.22;
+    ctx.fillRect(26, channelY + 4, width - 52, 14);
+    ctx.globalAlpha = 1;
+
+    // Animated slag ripples
+    ctx.fillStyle = '#fff3b0';
+    for (let i = 0; i < 8; i++) {
+      const rx = ((i * 130 + this.animTime * 45) % (width - 80)) + 40;
+      ctx.globalAlpha = 0.35;
+      ctx.fillRect(rx, channelY + 9, 26, 3);
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  drawMetalPlatforms(env, accent) {
+    const { ctx, width } = this;
+    const py = env.platformY;
+    const platW = 210;
+    const platH = 16;
+
+    const positions = [50, width - 50 - platW];
+    positions.forEach((px) => {
+      ctx.fillStyle = env.metalDark;
+      ctx.fillRect(px, py, platW, platH);
+
+      ctx.fillStyle = accent;
+      ctx.fillRect(px, py, platW, 2);
+
+      // Rivets
+      ctx.fillStyle = env.metalLight;
+      for (let r = px + 14; r < px + platW - 10; r += 28) {
+        ctx.beginPath();
+        ctx.arc(r, py + 9, 2.2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    });
   }
 
   drawGauge(x, y, w, h, ratio, color, label) {
@@ -163,7 +362,7 @@ export class Renderer {
     ctx.textAlign = 'left';
     ctx.fillText(label, x, y - 6);
 
-    ctx.fillStyle = '#1e2433';
+    ctx.fillStyle = '#141821';
     ctx.fillRect(x, y, w, h);
 
     ctx.fillStyle = color;
