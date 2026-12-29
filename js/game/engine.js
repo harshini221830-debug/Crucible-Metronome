@@ -35,6 +35,7 @@ export class GameEngine {
     this.feedbackColor = '#ffffff';
     this.feedbackTimer = 0;
     this.beatsRemaining = 0;
+    this.syncHoldSeconds = 0;
     this.inputHandler = null;
     this.isDraggingWeight = false;
   }
@@ -84,6 +85,7 @@ export class GameEngine {
     this.hazards.reset();
     this.metronome.configure(level.bpm, level.perfectWindowMs, level.goodWindowMs);
     this.beatsRemaining = level.totalBeats;
+    this.syncHoldSeconds = 0;
     this.beatPulse = 0;
     this.feedbackText = level.name.toUpperCase();
     this.feedbackColor = '#f5b942';
@@ -223,6 +225,17 @@ export class GameEngine {
     this.feedbackTimer = Math.max(0, this.feedbackTimer - deltaSec);
     const level = this.levelManager.currentLevel;
     const isSynced = Math.abs(this.metronome.bpm - level.bpm) <= 4;
+    if (isSynced) {
+      this.syncHoldSeconds += deltaSec;
+    } else {
+      this.syncHoldSeconds = Math.max(0, this.syncHoldSeconds - deltaSec * 0.5);
+    }
+
+    if (level.requiredSyncSeconds && this.syncHoldSeconds >= level.requiredSyncSeconds) {
+      this.finishLevel(true);
+      return;
+    }
+
     this.player.updateResources(deltaSec, isSynced);
     this.renderer.updateParticles(deltaSec);
     this.onHudUpdate(this.getHudSnapshot());
@@ -245,6 +258,7 @@ export class GameEngine {
       bpm: this.metronome.bpm,
       targetBpm: level.bpm,
       isSynced,
+      syncHoldSeconds: this.syncHoldSeconds,
       platformOffset,
       hazards: this.hazards.hazards,
       weightPosition: this.metronome.weightPosition,

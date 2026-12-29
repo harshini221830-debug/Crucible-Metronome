@@ -114,6 +114,7 @@ export class Renderer {
     bpm = 80,
     targetBpm = 80,
     isSynced = true,
+    syncHoldSeconds = 0,
     platformOffset = 0,
     hazards = [],
     weightPosition = 0.65,
@@ -277,6 +278,18 @@ export class Renderer {
     ctx.font = '700 12px "Segoe UI", sans-serif';
     ctx.fillText(isSynced ? '● PLATFORMS SYNCED' : '○ ADJUST WEIGHT TO SYNC', width - 24, 54);
     ctx.textAlign = 'left';
+
+    // Guided instruction & cadence sync duration bar (e.g., Level 1: Foundry Awakening)
+    if (level.guidedHint) {
+      ctx.fillStyle = 'rgba(255, 243, 176, 0.9)';
+      ctx.font = '600 13px "Segoe UI", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(level.guidedHint, cx, 32);
+    }
+    if (level.requiredSyncSeconds) {
+      const ratio = Math.min(1, syncHoldSeconds / level.requiredSyncSeconds);
+      this.drawGauge(cx - 110, 48, 220, 8, ratio, '#4ade80', `CADENCE SYNC: ${syncHoldSeconds.toFixed(1)}s / ${level.requiredSyncSeconds}s`);
+    }
 
     this.drawGauge(24, height - 82, 185, 10, player.heat / 100, '#ff6b2b', 'MOLTEN-SLAG HEAT');
     this.drawGauge(24, height - 48, 185, 10, player.energy / 100, '#ffd166', 'AVAILABLE ENERGY');

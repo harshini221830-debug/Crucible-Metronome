@@ -5,11 +5,13 @@
 export const LEVELS = [
   {
     id: 1,
-    name: 'Spark Ignition',
-    description: 'Steady 80 BPM forge rhythm to warm the crucible.',
+    name: 'Foundry Awakening',
+    description: 'Calm 80 BPM foundry. Slide the pendulum weight to match the cadence and sync platforms.',
     bpm: 80,
-    totalBeats: 24,
-    targetScore: 800,
+    totalBeats: 40,
+    targetScore: 400,
+    requiredSyncSeconds: 8,
+    guidedHint: 'Slide pendulum weight (W/S or Drag) to match 80 BPM & keep platforms synced!',
     perfectWindowMs: 75,
     goodWindowMs: 150,
     accentColor: '#ff7b3b',
