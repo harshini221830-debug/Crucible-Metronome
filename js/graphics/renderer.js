@@ -297,12 +297,19 @@ export class Renderer {
     ctx.fillText(isSynced ? '● PLATFORMS SYNCED' : '○ ADJUST WEIGHT TO SYNC', width - 24, 54);
     ctx.textAlign = 'left';
 
-    // Guided instruction & cadence sync duration bar (e.g., Level 1: Foundry Awakening)
+    // Guided instruction & cadence sync duration bar
     if (level.guidedHint) {
       ctx.fillStyle = 'rgba(255, 243, 176, 0.9)';
       ctx.font = '600 13px "Segoe UI", sans-serif';
       ctx.textAlign = 'center';
       ctx.fillText(level.guidedHint, cx, 32);
+    }
+    if (level.twoLanes) {
+      ctx.fillStyle = '#98a2b3';
+      ctx.font = '600 12px "Segoe UI", sans-serif';
+      ctx.textAlign = 'center';
+      const laneLabel = player.gravityRotated ? 'ACTIVE LANE: UPPER (90°)' : 'ACTIVE LANE: LOWER (0°)';
+      ctx.fillText(`${laneLabel}  |  Actions: ${player.totalStrikes + player.gravitySwitches}  |  Bonus: 3+ Gravity Switches (${player.gravitySwitches}/3)`, cx, 52);
     }
     if (level.requiredSyncSeconds) {
       const ratio = Math.min(1, syncHoldSeconds / level.requiredSyncSeconds);
@@ -573,9 +580,7 @@ export class Renderer {
 
     ctx.save();
     ctx.translate(px, py);
-    if (player.gravityRotated) {
-      ctx.rotate(Math.PI / 2);
-    }
+    ctx.rotate(player.gravityAngle || 0);
     ctx.scale(player.facing, 1);
 
     // Shadow

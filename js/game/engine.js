@@ -83,7 +83,7 @@ export class GameEngine {
   startLevel(levelNumber) {
     const level = this.levelManager.loadLevel(levelNumber);
     this.player.reset();
-    this.hazards.reset();
+    this.hazards.reset(level.id >= 2 ? 2 : 1);
     this.metronome.configure(level.bpm, level.perfectWindowMs, level.goodWindowMs);
     this.beatsRemaining = level.totalBeats;
     this.syncHoldSeconds = 0;
@@ -164,6 +164,10 @@ export class GameEngine {
 
     const achievements = [];
     if (won && this.levelManager.currentLevel.id === 1) achievements.push('⚒ First Spark');
+    if (won && this.levelManager.currentLevel.id === 2 && this.player.gravitySwitches >= 3) {
+      this.player.score += 300;
+      achievements.push('🌀 Gravity Adept (+300)');
+    }
     if (accuracyPct >= 85) achievements.push('🎯 Rhythm Master');
     if (this.player.maxCombo >= 5) achievements.push('🔥 Combo Smith');
 

@@ -29,11 +29,14 @@ export class PlayerState {
     this.walkCycle = 0;
     this.strikeAnim = 0; // 0..1
     this.gravityRotated = false;
+    this.gravityAngle = 0; // smoothly animated 0 .. PI/2
+    this.gravitySwitches = 0;
+    this.totalStrikes = 0;
   }
 
   toggleGravityRotation() {
     this.gravityRotated = !this.gravityRotated;
-    this.y = this.gravityRotated ? 260 : 432;
+    this.gravitySwitches += 1;
   }
 
   updateMovement(deltaSec, moveDir) {
@@ -66,10 +69,18 @@ export class PlayerState {
     if (this.strikeAnim > 0) {
       this.strikeAnim = Math.max(0, this.strikeAnim - deltaSec * 5);
     }
+
+    // Smoothly animate gravity rotation & lane height
+    const targetAngle = this.gravityRotated ? Math.PI / 2 : 0;
+    const targetY = this.gravityRotated ? 260 : 432;
+    const lerpRate = Math.min(1, deltaSec * 12);
+    this.gravityAngle += (targetAngle - this.gravityAngle) * lerpRate;
+    this.y += (targetY - this.y) * lerpRate;
   }
 
   triggerStrikeAnim() {
     this.strikeAnim = 1;
+    this.totalStrikes += 1;
   }
 
   applyJudgment(judgment) {
