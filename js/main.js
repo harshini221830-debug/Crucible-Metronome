@@ -135,7 +135,7 @@ settingAudio.addEventListener('change', (e) => {
 
 settingVolume.addEventListener('input', (e) => {
   const vol = Number(e.target.value) / 100;
-  audioManager.muted = vol === 0;
+  audioManager.setVolume(vol);
   settingAudio.checked = vol > 0;
   btnMute.textContent = audioManager.muted ? '🔇 Muted' : '🔊 Sound On';
 });
@@ -201,6 +201,8 @@ const inputHandler = new InputHandler(canvas, {
   onRotateGravity: () => {
     if (engine.state === GAME_STATES.PLAYING && levelManager.currentLevel.hasGravityRotate) {
       engine.player.toggleGravityRotation();
+      audioManager.playGravityShift();
+      renderer.spawnSparks(12, '#38bdf8');
     }
   },
   onWeightDragStart: (x, y) => engine.tryStartWeightDrag(x, y),

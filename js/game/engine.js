@@ -161,6 +161,8 @@ export class GameEngine {
     this.state = won ? GAME_STATES.VICTORY : GAME_STATES.GAME_OVER;
     if (won) {
       this.audioManager.playLevelComplete();
+    } else {
+      this.audioManager.playGameOver();
     }
     const totalHits = this.player.perfects + this.player.goods + this.player.misses;
     const accuracyPct = totalHits > 0 ? Math.round(((this.player.perfects + this.player.goods * 0.6) / totalHits) * 100) : 100;
