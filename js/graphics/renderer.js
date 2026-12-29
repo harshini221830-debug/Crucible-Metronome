@@ -152,8 +152,22 @@ export class Renderer {
     this.drawSlagChannels(env, beatPulse);
     this.drawSlagHazards(hazards);
 
-    // 6. Moving metal platforms controlled by the metronome
+    // 6. Moving metal platforms & unstable bridges
     this.drawMetalPlatforms(env, accent, platformOffset, isSynced, level.twoLanes, level.threePlatforms);
+    if (level.unstableBridges) {
+      const collapsed = Math.sin(beatIndex * 0.9) > 0.35;
+      ctx.save();
+      ctx.fillStyle = collapsed ? 'rgba(248, 113, 113, 0.25)' : env.metalLight;
+      ctx.fillRect(360, 415, 240, 10);
+      ctx.strokeStyle = collapsed ? '#f87171' : '#fbbf24';
+      ctx.setLineDash(collapsed ? [6, 6] : []);
+      ctx.strokeRect(360, 415, 240, 10);
+      ctx.fillStyle = collapsed ? '#f87171' : '#fbbf24';
+      ctx.font = '700 10px "Segoe UI", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(collapsed ? '⚠ BRIDGE COLLAPSED!' : 'UNSTABLE BRIDGE', 480, 410);
+      ctx.restore();
+    }
 
     // 7. Central Metronome & Crucible Core
     const cx = width / 2;
