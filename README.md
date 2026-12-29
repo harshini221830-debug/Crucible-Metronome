@@ -1,4 +1,4 @@
-﻿# ⚒ Crucible Metronome
+# ⚒ Crucible Metronome
 
 A 2D HTML5 Canvas rhythm-foundry game where you strike the anvil on the beat, slide molten-slag pendulum weights to synchronize moving platforms, rotate gravity, and manage foundry resources across five escalating levels.
 
