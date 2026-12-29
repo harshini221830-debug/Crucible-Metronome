@@ -115,6 +115,7 @@ export class Renderer {
     targetBpm = 80,
     isSynced = true,
     platformOffset = 0,
+    hazards = [],
     weightPosition = 0.65,
     weightFeedback = 0,
     isDraggingWeight = false,
@@ -145,8 +146,9 @@ export class Renderer {
     // 4. Hanging iron chains
     this.drawChains(env, phase);
 
-    // 5. Molten-slag channels
+    // 5. Molten-slag channels & cooling slag crust hazards
     this.drawSlagChannels(env, beatPulse);
+    this.drawSlagHazards(hazards);
 
     // 6. Moving metal platforms controlled by the metronome
     this.drawMetalPlatforms(env, accent, platformOffset, isSynced);
@@ -568,5 +570,45 @@ export class Renderer {
     ctx.restore();
 
     ctx.restore();
+  }
+
+  drawSlagHazards(hazards) {
+    const { ctx, height } = this;
+    const channelY = height - 86;
+
+    for (const h of hazards) {
+      if (h.stage === 'CLEARED') continue;
+
+      if (h.stage === 'WARNING') {
+        const pulse = (Math.sin(this.animTime * 10) + 1) * 0.5;
+        ctx.fillStyle = `rgba(245, 158, 11, ${0.25 + pulse * 0.35})`;
+        ctx.fillRect(h.x, channelY - 4, h.width, 30);
+        ctx.fillStyle = '#fbbf24';
+        ctx.font = '700 11px "Segoe UI", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('⚠ COOLING', h.x + h.width / 2, channelY - 10);
+      } else if (h.stage === 'COOLING') {
+        ctx.fillStyle = '#4a3525';
+        ctx.fillRect(h.x, channelY + 2, h.width, 18);
+        ctx.strokeStyle = '#ff6b2b';
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(h.x, channelY + 2, h.width, 18);
+        ctx.fillStyle = '#ff9e2c';
+        ctx.font = '700 11px "Segoe UI", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('CRUST FORMING', h.x + h.width / 2, channelY - 10);
+      } else if (h.stage === 'HARDENED') {
+        ctx.fillStyle = '#1f242d';
+        ctx.fillRect(h.x, channelY - 6, h.width, 28);
+        ctx.strokeStyle = '#f87171';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(h.x, channelY - 6, h.width, 28);
+        ctx.fillStyle = '#f87171';
+        ctx.font = '700 11px "Segoe UI", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('HARDENED CRUST', h.x + h.width / 2, channelY - 12);
+      }
+    }
+    ctx.textAlign = 'left';
   }
 }

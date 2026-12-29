@@ -1,5 +1,6 @@
 import { Metronome } from './metronome.js';
 import { PlayerState } from './player.js';
+import { HazardManager } from './hazards.js';
 
 export const GAME_STATES = {
   MENU: 'MENU',
@@ -23,6 +24,7 @@ export class GameEngine {
 
     this.metronome = new Metronome();
     this.player = new PlayerState();
+    this.hazards = new HazardManager();
 
     this.state = GAME_STATES.MENU;
     this.lastTimestamp = 0;
@@ -79,6 +81,7 @@ export class GameEngine {
   startLevel(levelNumber) {
     const level = this.levelManager.loadLevel(levelNumber);
     this.player.reset();
+    this.hazards.reset();
     this.metronome.configure(level.bpm, level.perfectWindowMs, level.goodWindowMs);
     this.beatsRemaining = level.totalBeats;
     this.beatPulse = 0;
@@ -120,6 +123,7 @@ export class GameEngine {
     const timingHint = Math.abs(roundedOffset) <= 15 ? 'ON BEAT' : roundedOffset < 0 ? `${Math.abs(roundedOffset)}ms EARLY` : `${roundedOffset}ms LATE`;
 
     if (judgment === 'PERFECT') {
+      this.hazards.clearOneOnPerfect();
       this.feedbackText = 'PERFECT!';
       this.feedbackSubtext = timingHint;
       this.feedbackColor = '#f5b942';
@@ -188,12 +192,16 @@ export class GameEngine {
     const deltaSec = deltaMs / 1000;
 
     if (this.inputHandler) {
+      const collision = this.hazards.checkPlayerCollision(this.player.x);
+      this.player.speed = 320 * collision.speedMultiplier;
       this.player.updateMovement(deltaSec, this.inputHandler.getMoveDirection());
       const slideDir = this.inputHandler.getWeightSlideDirection();
       if (slideDir !== 0) {
         this.metronome.slideWeight(slideDir * deltaSec * 0.9);
       }
     }
+
+    this.hazards.update(deltaSec);
 
     const newBeat = this.metronome.update(deltaMs);
 
@@ -228,7 +236,7 @@ export class GameEngine {
     const level = this.levelManager.currentLevel;
     const isSynced = Math.abs(this.metronome.bpm - level.bpm) <= 4;
     const cycleAngle = (this.metronome.beatIndex + this.metronome.phase) * Math.PI;
-    const platformOffset = Math.sin(cycleAngle) * 28;
+    const platformOffset = Math.sin(cycleAngle) * 28 * this.hazards.getPlatformDampening();
 
     this.renderer.render({
       level,
@@ -238,6 +246,7 @@ export class GameEngine {
       targetBpm: level.bpm,
       isSynced,
       platformOffset,
+      hazards: this.hazards.hazards,
       weightPosition: this.metronome.weightPosition,
       weightFeedback: this.metronome.weightFeedbackTimer,
       isDraggingWeight: this.isDraggingWeight,
