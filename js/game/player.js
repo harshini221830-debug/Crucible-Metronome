@@ -28,6 +28,12 @@ export class PlayerState {
     this.facing = 1; // 1 = right, -1 = left
     this.walkCycle = 0;
     this.strikeAnim = 0; // 0..1
+    this.gravityRotated = false;
+  }
+
+  toggleGravityRotation() {
+    this.gravityRotated = !this.gravityRotated;
+    this.y = this.gravityRotated ? 260 : 432;
   }
 
   updateMovement(deltaSec, moveDir) {

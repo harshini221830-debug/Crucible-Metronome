@@ -153,7 +153,7 @@ export class Renderer {
     this.drawSlagHazards(hazards);
 
     // 6. Moving metal platforms controlled by the metronome
-    this.drawMetalPlatforms(env, accent, platformOffset, isSynced);
+    this.drawMetalPlatforms(env, accent, platformOffset, isSynced, level.twoLanes);
 
     // 7. Central Metronome & Crucible Core
     const cx = width / 2;
@@ -509,7 +509,7 @@ export class Renderer {
     ctx.globalAlpha = 1;
   }
 
-  drawMetalPlatforms(env, accent, platformOffset = 0, isSynced = true) {
+  drawMetalPlatforms(env, accent, platformOffset = 0, isSynced = true, twoLanes = false) {
     const { ctx, width } = this;
     const basePy = env.platformY;
     const platW = 210;
@@ -520,6 +520,13 @@ export class Renderer {
       { x: 50 + platformOffset * 0.5, y: basePy + platformOffset },
       { x: width - 50 - platW - platformOffset * 0.5, y: basePy - platformOffset },
     ];
+
+    if (twoLanes) {
+      platforms.push(
+        { x: 50 - platformOffset * 0.5, y: 245 - platformOffset * 0.6 },
+        { x: width - 50 - platW + platformOffset * 0.5, y: 245 + platformOffset * 0.6 }
+      );
+    }
 
     platforms.forEach(({ x: px, y: py }) => {
       ctx.fillStyle = env.metalDark;
@@ -566,6 +573,9 @@ export class Renderer {
 
     ctx.save();
     ctx.translate(px, py);
+    if (player.gravityRotated) {
+      ctx.rotate(Math.PI / 2);
+    }
     ctx.scale(player.facing, 1);
 
     // Shadow

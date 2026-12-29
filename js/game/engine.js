@@ -227,8 +227,23 @@ export class GameEngine {
       this.audioManager.playMetronomeClick(isAccent);
       this.beatsRemaining = Math.max(0, this.beatsRemaining - 1);
 
+      // Dual target tempos for Level 2
+      const level = this.levelManager.currentLevel;
+      if (level.targetTempos && level.targetTempos.length > 1) {
+        const half = Math.floor(level.totalBeats / 2);
+        const targetIdx = this.beatsRemaining <= half ? 1 : 0;
+        const nextTarget = level.targetTempos[targetIdx];
+        if (this.metronome.baseBpm !== nextTarget) {
+          this.metronome.baseBpm = nextTarget;
+          this.metronome.setWeightPosition(this.metronome.weightPosition);
+          this.feedbackText = `TEMPO SHIFT: ${nextTarget} BPM!`;
+          this.feedbackSubtext = 'ADJUST WEIGHT TO SYNC';
+          this.feedbackColor = '#ff9e2c';
+          this.feedbackTimer = 1.2;
+        }
+      }
+
       if (this.beatsRemaining === 0) {
-        const level = this.levelManager.currentLevel;
         const won = this.player.score >= level.targetScore;
         this.finishLevel(won);
         return;

@@ -194,6 +194,11 @@ const inputHandler = new InputHandler(canvas, {
       engine.resume();
     }
   },
+  onRotateGravity: () => {
+    if (engine.state === GAME_STATES.PLAYING && levelManager.currentLevel.hasGravityRotate) {
+      engine.player.toggleGravityRotation();
+    }
+  },
   onWeightDragStart: (x, y) => engine.tryStartWeightDrag(x, y),
   onWeightDragMove: (x, y) => engine.updateWeightDrag(x, y),
   onWeightDragEnd: () => engine.endWeightDrag(),

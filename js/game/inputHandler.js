@@ -6,10 +6,11 @@
  * - Pause toggle (Escape)
  */
 export class InputHandler {
-  constructor(canvas, { onStrike, onTogglePause, onWeightDragStart, onWeightDragMove, onWeightDragEnd }) {
+  constructor(canvas, { onStrike, onTogglePause, onRotateGravity, onWeightDragStart, onWeightDragMove, onWeightDragEnd }) {
     this.canvas = canvas;
     this.onStrike = onStrike;
     this.onTogglePause = onTogglePause;
+    this.onRotateGravity = onRotateGravity;
     this.onWeightDragStart = onWeightDragStart;
     this.onWeightDragMove = onWeightDragMove;
     this.onWeightDragEnd = onWeightDragEnd;
@@ -57,6 +58,8 @@ export class InputHandler {
     if (e.code === 'Space' || e.code === 'KeyJ') {
       e.preventDefault();
       this.onStrike();
+    } else if (e.code === 'KeyG') {
+      if (this.onRotateGravity) this.onRotateGravity();
     } else if (e.code === 'Escape') {
       this.onTogglePause();
     }
