@@ -78,7 +78,11 @@ const engine = new GameEngine({
   },
   onLevelEnd: ({ won, level, score, elapsedSeconds, accuracyPct, achievements, maxCombo, perfects, goods, misses }) => {
     btnPause.disabled = true;
-    resultTitle.textContent = won ? `Level ${level.id} Complete!` : 'Crucible Shattered';
+    if (won && level.id === 5) {
+      resultTitle.textContent = '👑 GRAND VICTORY: CRUCIBLE MASTERED!';
+    } else {
+      resultTitle.textContent = won ? `Level ${level.id} Complete!` : 'Crucible Shattered';
+    }
     const badgeText = achievements && achievements.length > 0 ? ` • Achievements: ${achievements.join(', ')}` : '';
     resultSummary.textContent = `Score: ${score} • Time: ${elapsedSeconds.toFixed(1)}s • Accuracy: ${accuracyPct}% • Max Combo: ${maxCombo}x (P:${perfects} G:${goods} M:${misses})${badgeText}`;
     btnNextLevel.style.display = won && levelManager.hasNextLevel() ? 'inline-block' : 'none';

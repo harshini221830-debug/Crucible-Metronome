@@ -179,6 +179,11 @@ export class GameEngine {
       this.player.score += 600;
       achievements.push('🔥 Foundry Survivor (+600)');
     }
+    if (won && this.levelManager.currentLevel.id === 5) {
+      this.player.score += 1000;
+      achievements.push('👑 Crucible Grandmaster (+1000)');
+      this.renderer.spawnSparks(40, '#ffd166');
+    }
     if (accuracyPct >= 85) achievements.push('🎯 Rhythm Master');
     if (this.player.maxCombo >= 5) achievements.push('🔥 Combo Smith');
 
