@@ -175,6 +175,10 @@ export class GameEngine {
       this.player.score += 500;
       achievements.push('⚡ Master of Pressure (+500)');
     }
+    if (won && this.levelManager.currentLevel.id === 4 && this.player.integrity >= 50 && accuracyPct >= 80) {
+      this.player.score += 600;
+      achievements.push('🔥 Foundry Survivor (+600)');
+    }
     if (accuracyPct >= 85) achievements.push('🎯 Rhythm Master');
     if (this.player.maxCombo >= 5) achievements.push('🔥 Combo Smith');
 
@@ -277,6 +281,14 @@ export class GameEngine {
     }
 
     this.player.updateResources(deltaSec, isSynced, level.hasPressure);
+
+    // Collapsing bridge collision detection in Level 4+
+    if (level.unstableBridges && !this.player.gravityRotated) {
+      const collapsed = Math.sin(this.metronome.beatIndex * 0.9) > 0.35;
+      if (collapsed && this.player.x >= 360 && this.player.x <= 600) {
+        this.player.integrity = Math.max(0, this.player.integrity - deltaSec * 10);
+      }
+    }
     this.renderer.updateParticles(deltaSec);
     this.onHudUpdate(this.getHudSnapshot());
 
