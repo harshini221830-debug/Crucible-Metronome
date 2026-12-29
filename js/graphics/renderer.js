@@ -482,6 +482,17 @@ export class Renderer {
     ctx.roundRect(fx, fy, fireW, fireH, [fireW / 2, fireW / 2, 4, 4]);
     ctx.fill();
 
+    // Epic animated flame tongues
+    for (let f = 0; f < 3; f++) {
+      const flicker = Math.sin(this.animTime * 9 + f * 2.1) * 6;
+      const flameX = fx + fireW * (0.25 + f * 0.25);
+      ctx.fillStyle = 'rgba(255, 243, 176, 0.55)';
+      ctx.beginPath();
+      ctx.moveTo(flameX - 8, baseY - 10);
+      ctx.quadraticCurveTo(flameX + flicker, fy + 10, flameX + 8, baseY - 10);
+      ctx.fill();
+    }
+
     // Furnace grate bars
     ctx.strokeStyle = env.metalDark;
     ctx.lineWidth = 3;

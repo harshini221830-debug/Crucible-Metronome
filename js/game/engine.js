@@ -182,7 +182,11 @@ export class GameEngine {
     if (won && this.levelManager.currentLevel.id === 5) {
       this.player.score += 1000;
       achievements.push('👑 Crucible Grandmaster (+1000)');
-      this.renderer.spawnSparks(40, '#ffd166');
+      if (this.elapsedSeconds <= 28) {
+        this.player.score += 750;
+        achievements.push('⏱ Speed Forge Legend (+750)');
+      }
+      this.renderer.spawnSparks(45, '#ffd166');
     }
     if (accuracyPct >= 85) achievements.push('🎯 Rhythm Master');
     if (this.player.maxCombo >= 5) achievements.push('🔥 Combo Smith');
@@ -214,6 +218,10 @@ export class GameEngine {
         this.render();
       } else if (this.state === 'MENU') {
         this.renderer.renderMenuBackground(deltaMs / 1000);
+      } else if (this.state === GAME_STATES.VICTORY && this.levelManager.currentLevel.id === 5) {
+        this.renderer.updateParticles(deltaMs / 1000);
+        if (Math.random() < 0.35) this.renderer.spawnSparks(3, '#ffd166');
+        this.render();
       } else {
         this.render();
       }
