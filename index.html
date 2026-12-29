@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Crucible Metronome</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div id="app">
+    <header class="top-bar">
+      <div class="brand">
+        <span class="brand-icon">⚒</span>
+        <h1>Crucible Metronome</h1>
+      </div>
+      <div class="hud-stats">
+        <div class="stat"><span class="label">Level</span><span id="hud-level">1 / 5</span></div>
+        <div class="stat"><span class="label">BPM</span><span id="hud-bpm">80</span></div>
+        <div class="stat"><span class="label">Score</span><span id="hud-score">0</span></div>
+        <div class="stat"><span class="label">Combo</span><span id="hud-combo">0x</span></div>
+      </div>
+      <div class="controls">
+        <button id="btn-mute" class="btn btn-secondary" title="Toggle Audio">🔊 Sound On</button>
+        <button id="btn-pause" class="btn btn-secondary" disabled>⏸ Pause</button>
+      </div>
+    </header>
+
+    <main class="stage-wrapper">
+      <canvas id="game-canvas" width="960" height="540"></canvas>
+
+      <!-- Overlay: Title / Level Select -->
+      <section id="overlay-menu" class="overlay active">
+        <div class="panel">
+          <h2>Crucible Metronome</h2>
+          <p class="subtitle">Strike the anvil on the beat to forge the crucible core.</p>
+          <p class="instructions">Press <kbd>Space</kbd>, <kbd>J</kbd>, or <strong>Click</strong> on the beat.</p>
+
+          <div class="level-select">
+            <h3>Select Level</h3>
+            <div id="level-buttons" class="level-grid"></div>
+          </div>
+
+          <button id="btn-start" class="btn btn-primary">Start Level 1</button>
+        </div>
+      </section>
+
+      <!-- Overlay: Pause -->
+      <section id="overlay-pause" class="overlay">
+        <div class="panel">
+          <h2>Paused</h2>
+          <div class="panel-actions">
+            <button id="btn-resume" class="btn btn-primary">Resume</button>
+            <button id="btn-restart" class="btn btn-secondary">Restart Level</button>
+            <button id="btn-menu" class="btn btn-secondary">Main Menu</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Overlay: Level Complete / Game Over -->
+      <section id="overlay-result" class="overlay">
+        <div class="panel">
+          <h2 id="result-title">Level Complete!</h2>
+          <p id="result-summary" class="subtitle"></p>
+          <div class="panel-actions">
+            <button id="btn-next-level" class="btn btn-primary">Next Level</button>
+            <button id="btn-retry" class="btn btn-secondary">Retry</button>
+            <button id="btn-result-menu" class="btn btn-secondary">Main Menu</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
