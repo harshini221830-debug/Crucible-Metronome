@@ -78,6 +78,10 @@ const engine = new GameEngine({
   },
   onLevelEnd: ({ won, level, score, elapsedSeconds, accuracyPct, achievements, maxCombo, perfects, goods, misses }) => {
     btnPause.disabled = true;
+    if (won) {
+      levelManager.recordVictory(level.id, score, achievements);
+      buildLevelButtons();
+    }
     if (won && level.id === 5) {
       resultTitle.textContent = '👑 GRAND VICTORY: CRUCIBLE MASTERED!';
     } else {
@@ -93,16 +97,21 @@ const engine = new GameEngine({
 function buildLevelButtons() {
   levelButtonsContainer.innerHTML = '';
   levelManager.getAllLevels().forEach((lvl) => {
+    const unlocked = levelManager.isLevelUnlocked(lvl.id);
+    const best = levelManager.bestScores[lvl.id];
     const card = document.createElement('button');
     card.className = 'level-card';
+    card.disabled = !unlocked;
     card.innerHTML = `
       <div>
-        <strong>Level ${lvl.id}: ${lvl.name}</strong><br />
-        <span>${lvl.environment.name}</span>
+        <strong>${unlocked ? '' : '🔒 '}Level ${lvl.id}: ${lvl.name}</strong><br />
+        <span>${lvl.environment.name}${best ? ` • Best: ${best}` : ''}</span>
       </div>
       <span>${lvl.bpm} BPM</span>
     `;
-    card.addEventListener('click', () => startSelectedLevel(lvl.id));
+    if (unlocked) {
+      card.addEventListener('click', () => startSelectedLevel(lvl.id));
+    }
     levelButtonsContainer.appendChild(card);
   });
 }
