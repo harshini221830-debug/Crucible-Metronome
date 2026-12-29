@@ -1,4 +1,5 @@
-import { GameEngine } from './game/engine.js';
+import { GameEngine, GAME_STATES } from './game/engine.js';
+import { InputHandler } from './game/inputHandler.js';
 import { LevelManager } from './levels/levelManager.js';
 import { Renderer } from './graphics/renderer.js';
 import { AudioManager } from './audio/audioManager.js';
@@ -177,27 +178,21 @@ btnMute.addEventListener('click', () => {
   btnMute.textContent = muted ? '🔇 Muted' : '🔊 Sound On';
 });
 
-window.addEventListener('keydown', (e) => {
-  if (e.code === 'Space' || e.code === 'KeyJ') {
-    if (engine.state === 'PLAYING') {
-      e.preventDefault();
+new InputHandler(canvas, {
+  onStrike: () => {
+    if (engine.state === GAME_STATES.PLAYING) {
       engine.handleStrike();
     }
-  } else if (e.code === 'Escape') {
-    if (engine.state === 'PLAYING') {
+  },
+  onTogglePause: () => {
+    if (engine.state === GAME_STATES.PLAYING) {
       engine.pause();
       showOverlay(overlayPause);
-    } else if (engine.state === 'PAUSED') {
+    } else if (engine.state === GAME_STATES.PAUSED) {
       showOverlay(null);
       engine.resume();
     }
-  }
-});
-
-canvas.addEventListener('mousedown', () => {
-  if (engine.state === 'PLAYING') {
-    engine.handleStrike();
-  }
+  },
 });
 
 buildLevelButtons();

@@ -1,8 +1,17 @@
 import { Metronome } from './metronome.js';
 import { PlayerState } from './player.js';
 
+export const GAME_STATES = {
+  MENU: 'MENU',
+  PLAYING: 'PLAYING',
+  PAUSED: 'PAUSED',
+  VICTORY: 'VICTORY',
+  GAME_OVER: 'GAME_OVER',
+};
+
 /**
- * Core game engine coordinating loop, input, metronome, and state transitions.
+ * Core game engine coordinating requestAnimationFrame loop, state machine,
+ * separated update/render steps, and reusable level execution.
  */
 export class GameEngine {
   constructor({ levelManager, renderer, audioManager, onHudUpdate, onLevelEnd }) {
@@ -15,7 +24,7 @@ export class GameEngine {
     this.metronome = new Metronome();
     this.player = new PlayerState();
 
-    this.state = 'MENU'; // MENU | PLAYING | PAUSED | RESULT
+    this.state = GAME_STATES.MENU;
     this.lastTimestamp = 0;
     this.rafId = null;
     this.beatPulse = 0;
@@ -89,7 +98,7 @@ export class GameEngine {
   }
 
   finishLevel(won) {
-    this.state = 'RESULT';
+    this.state = won ? GAME_STATES.VICTORY : GAME_STATES.GAME_OVER;
     if (won) {
       this.audioManager.playLevelComplete();
     }
