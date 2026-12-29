@@ -55,11 +55,7 @@ export class GameEngine {
 
   stopToMenu() {
     this.state = 'MENU';
-    if (this.rafId) {
-      cancelAnimationFrame(this.rafId);
-      this.rafId = null;
-    }
-    this.renderer.renderIdle();
+    this.startLoop();
   }
 
   handleStrike() {
@@ -118,8 +114,12 @@ export class GameEngine {
 
       if (this.state === 'PLAYING') {
         this.update(deltaMs);
+        this.render();
+      } else if (this.state === 'MENU') {
+        this.renderer.renderMenuBackground(deltaMs / 1000);
+      } else {
+        this.render();
       }
-      this.render();
       this.rafId = requestAnimationFrame(tick);
     };
 

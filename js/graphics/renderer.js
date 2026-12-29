@@ -12,9 +12,11 @@ export class Renderer {
     this.height = canvas.height;
     this.particles = [];
     this.animTime = 0;
+    this.sparksEnabled = true;
   }
 
   spawnSparks(count, color) {
+    if (!this.sparksEnabled) return;
     const cx = this.width / 2;
     const cy = this.height / 2 + 10;
     for (let i = 0; i < count; i++) {
@@ -48,12 +50,61 @@ export class Renderer {
   }
 
   renderIdle() {
+    this.renderMenuBackground(0);
+  }
+
+  renderMenuBackground(deltaSec = 0) {
     const { ctx, width, height } = this;
-    const grad = ctx.createLinearGradient(0, 0, 0, height);
-    grad.addColorStop(0, '#161820');
-    grad.addColorStop(1, '#08090d');
-    ctx.fillStyle = grad;
+    this.updateParticles(deltaSec);
+
+    if (this.sparksEnabled && Math.random() < 0.25) {
+      this.particles.push({
+        x: width * 0.2 + Math.random() * width * 0.6,
+        y: height - 70,
+        vx: (Math.random() - 0.5) * 30,
+        vy: -50 - Math.random() * 80,
+        life: 1.1 + Math.random() * 0.8,
+        maxLife: 1.9,
+        size: 1.5 + Math.random() * 2.5,
+        color: Math.random() > 0.4 ? '#ff8c24' : '#ffd166',
+      });
+    }
+
+    const menuEnv = {
+      bgTop: '#18141c',
+      bgBottom: '#07080c',
+      metalDark: '#1c2029',
+      metalLight: '#313847',
+      furnaceGlow: '#ff6b2b',
+      slagColor: '#ff551a',
+      slagCore: '#ffd166',
+      chainCount: 6,
+      platformY: 420,
+      hasDualFurnace: false,
+      hasGears: true,
+    };
+
+    const pulse = (Math.sin(this.animTime * 2.6) + 1) * 0.5;
+    const bg = ctx.createLinearGradient(0, 0, 0, height);
+    bg.addColorStop(0, menuEnv.bgTop);
+    bg.addColorStop(1, menuEnv.bgBottom);
+    ctx.fillStyle = bg;
     ctx.fillRect(0, 0, width, height);
+
+    this.drawIndustrialDecor(menuEnv, pulse);
+    this.drawFurnaces(menuEnv, pulse * 0.6);
+    this.drawChains(menuEnv, pulse);
+    this.drawSlagChannels(menuEnv, pulse * 0.5);
+    this.drawMetalPlatforms(menuEnv, '#ff6b2b');
+
+    for (const p of this.particles) {
+      ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+      ctx.fillStyle = p.color;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
   }
 
   render({ level, phase, beatPulse, beatsRemaining, player, feedbackText, feedbackColor }) {

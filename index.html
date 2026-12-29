@@ -28,19 +28,88 @@
     <main class="stage-wrapper">
       <canvas id="game-canvas" width="960" height="540"></canvas>
 
-      <!-- Overlay: Title / Level Select -->
+      <!-- Overlay: Main Menu -->
       <section id="overlay-menu" class="overlay active">
-        <div class="panel">
-          <h2>Crucible Metronome</h2>
+        <div class="panel menu-panel">
+          <div class="menu-badge">FANTASY FOUNDRY RHYTHM</div>
+          <h2 class="menu-title">Crucible Metronome</h2>
           <p class="subtitle">Strike the anvil on the beat to forge the crucible core.</p>
-          <p class="instructions">Press <kbd>Space</kbd>, <kbd>J</kbd>, or <strong>Click</strong> on the beat.</p>
 
-          <div class="level-select">
-            <h3>Select Level</h3>
-            <div id="level-buttons" class="level-grid"></div>
+          <div class="menu-actions">
+            <button id="btn-start" class="btn btn-primary btn-lg">⚒ Start Game</button>
+            <button id="btn-open-levels" class="btn btn-secondary">Level Selection</button>
+            <button id="btn-open-instructions" class="btn btn-secondary">Instructions</button>
+            <button id="btn-open-settings" class="btn btn-secondary">Settings</button>
+            <button id="btn-open-credits" class="btn btn-secondary">Credits</button>
           </div>
+        </div>
+      </section>
 
-          <button id="btn-start" class="btn btn-primary">Start Level 1</button>
+      <!-- Overlay: Level Selection -->
+      <section id="overlay-levels" class="overlay">
+        <div class="panel">
+          <h2>Select Level</h2>
+          <p class="subtitle">Choose a foundry chamber to begin forging.</p>
+          <div id="level-buttons" class="level-list"></div>
+          <div class="panel-actions">
+            <button id="btn-levels-back" class="btn btn-secondary">Back to Menu</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Overlay: Instructions -->
+      <section id="overlay-instructions" class="overlay">
+        <div class="panel">
+          <h2>Instructions</h2>
+          <div class="info-box">
+            <p><strong>Controls:</strong> Press <kbd>Space</kbd>, <kbd>J</kbd>, or <strong>Click</strong> the canvas on each beat.</p>
+            <p><strong>Timing:</strong> Strike when the shrinking ring aligns with the outer crucible ring for <strong>PERFECT</strong> or <strong>GOOD</strong> hits.</p>
+            <p><strong>Crucible Heat &amp; Integrity:</strong> Accurate strikes build heat and score combos. Missing reduces integrity—reach the target score before the beats run out!</p>
+            <p><strong>Pause:</strong> Press <kbd>Esc</kbd> or click Pause at any time.</p>
+          </div>
+          <div class="panel-actions">
+            <button id="btn-instructions-back" class="btn btn-primary">Got It</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Overlay: Settings -->
+      <section id="overlay-settings" class="overlay">
+        <div class="panel">
+          <h2>Settings</h2>
+          <div class="settings-list">
+            <label class="setting-row">
+              <span>Audio Enabled</span>
+              <input type="checkbox" id="setting-audio" checked />
+            </label>
+            <label class="setting-row">
+              <span>Master Volume</span>
+              <input type="range" id="setting-volume" min="0" max="100" value="80" />
+            </label>
+            <label class="setting-row">
+              <span>Forge Sparks</span>
+              <input type="checkbox" id="setting-sparks" checked />
+            </label>
+          </div>
+          <div class="panel-actions">
+            <button id="btn-settings-back" class="btn btn-primary">Save &amp; Back</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Overlay: Credits -->
+      <section id="overlay-credits" class="overlay">
+        <div class="panel">
+          <h2>Credits</h2>
+          <div class="info-box">
+            <p><strong>Crucible Metronome</strong></p>
+            <p>Game Design &amp; Programming: Crucible Studio</p>
+            <p>Audio: Procedural Web Audio API Synthesizer</p>
+            <p>Graphics: HTML5 2D Canvas Fantasy Foundry Engine</p>
+          </div>
+          <div class="panel-actions">
+            <button id="btn-credits-back" class="btn btn-primary">Back to Menu</button>
+          </div>
         </div>
       </section>
 

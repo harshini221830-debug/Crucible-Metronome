@@ -10,11 +10,29 @@ const hudScore = document.getElementById('hud-score');
 const hudCombo = document.getElementById('hud-combo');
 
 const overlayMenu = document.getElementById('overlay-menu');
+const overlayLevels = document.getElementById('overlay-levels');
+const overlayInstructions = document.getElementById('overlay-instructions');
+const overlaySettings = document.getElementById('overlay-settings');
+const overlayCredits = document.getElementById('overlay-credits');
 const overlayPause = document.getElementById('overlay-pause');
 const overlayResult = document.getElementById('overlay-result');
 
 const levelButtonsContainer = document.getElementById('level-buttons');
 const btnStart = document.getElementById('btn-start');
+const btnOpenLevels = document.getElementById('btn-open-levels');
+const btnOpenInstructions = document.getElementById('btn-open-instructions');
+const btnOpenSettings = document.getElementById('btn-open-settings');
+const btnOpenCredits = document.getElementById('btn-open-credits');
+
+const btnLevelsBack = document.getElementById('btn-levels-back');
+const btnInstructionsBack = document.getElementById('btn-instructions-back');
+const btnSettingsBack = document.getElementById('btn-settings-back');
+const btnCreditsBack = document.getElementById('btn-credits-back');
+
+const settingAudio = document.getElementById('setting-audio');
+const settingVolume = document.getElementById('setting-volume');
+const settingSparks = document.getElementById('setting-sparks');
+
 const btnPause = document.getElementById('btn-pause');
 const btnMute = document.getElementById('btn-mute');
 const btnResume = document.getElementById('btn-resume');
@@ -32,8 +50,18 @@ const audioManager = new AudioManager();
 
 let selectedLevel = 1;
 
+const allOverlays = [
+  overlayMenu,
+  overlayLevels,
+  overlayInstructions,
+  overlaySettings,
+  overlayCredits,
+  overlayPause,
+  overlayResult,
+];
+
 function showOverlay(target) {
-  [overlayMenu, overlayPause, overlayResult].forEach((el) => el.classList.remove('active'));
+  allOverlays.forEach((el) => el.classList.remove('active'));
   if (target) target.classList.add('active');
 }
 
@@ -59,17 +87,17 @@ const engine = new GameEngine({
 function buildLevelButtons() {
   levelButtonsContainer.innerHTML = '';
   levelManager.getAllLevels().forEach((lvl) => {
-    const btn = document.createElement('button');
-    btn.className = `level-btn ${lvl.id === selectedLevel ? 'selected' : ''}`;
-    btn.textContent = `L${lvl.id}`;
-    btn.title = `${lvl.name} (${lvl.bpm} BPM)`;
-    btn.addEventListener('click', () => {
-      selectedLevel = lvl.id;
-      btnStart.textContent = `Start Level ${lvl.id}`;
-      document.querySelectorAll('.level-btn').forEach((b) => b.classList.remove('selected'));
-      btn.classList.add('selected');
-    });
-    levelButtonsContainer.appendChild(btn);
+    const card = document.createElement('button');
+    card.className = 'level-card';
+    card.innerHTML = `
+      <div>
+        <strong>Level ${lvl.id}: ${lvl.name}</strong><br />
+        <span>${lvl.environment.name}</span>
+      </div>
+      <span>${lvl.bpm} BPM</span>
+    `;
+    card.addEventListener('click', () => startSelectedLevel(lvl.id));
+    levelButtonsContainer.appendChild(card);
   });
 }
 
@@ -81,8 +109,36 @@ function startSelectedLevel(levelNum = selectedLevel) {
   engine.startLevel(levelNum);
 }
 
+// Main Menu navigation
 btnStart.addEventListener('click', () => startSelectedLevel(selectedLevel));
+btnOpenLevels.addEventListener('click', () => showOverlay(overlayLevels));
+btnOpenInstructions.addEventListener('click', () => showOverlay(overlayInstructions));
+btnOpenSettings.addEventListener('click', () => showOverlay(overlaySettings));
+btnOpenCredits.addEventListener('click', () => showOverlay(overlayCredits));
 
+btnLevelsBack.addEventListener('click', () => showOverlay(overlayMenu));
+btnInstructionsBack.addEventListener('click', () => showOverlay(overlayMenu));
+btnSettingsBack.addEventListener('click', () => showOverlay(overlayMenu));
+btnCreditsBack.addEventListener('click', () => showOverlay(overlayMenu));
+
+// Settings controls
+settingAudio.addEventListener('change', (e) => {
+  audioManager.muted = !e.target.checked;
+  btnMute.textContent = audioManager.muted ? '🔇 Muted' : '🔊 Sound On';
+});
+
+settingVolume.addEventListener('input', (e) => {
+  const vol = Number(e.target.value) / 100;
+  audioManager.muted = vol === 0;
+  settingAudio.checked = vol > 0;
+  btnMute.textContent = audioManager.muted ? '🔇 Muted' : '🔊 Sound On';
+});
+
+settingSparks.addEventListener('change', (e) => {
+  renderer.sparksEnabled = e.target.checked;
+});
+
+// Pause & Result controls
 btnPause.addEventListener('click', () => {
   if (engine.state === 'PLAYING') {
     engine.pause();
@@ -117,6 +173,7 @@ btnResultMenu.addEventListener('click', () => {
 
 btnMute.addEventListener('click', () => {
   const muted = audioManager.toggleMute();
+  settingAudio.checked = !muted;
   btnMute.textContent = muted ? '🔇 Muted' : '🔊 Sound On';
 });
 
@@ -144,4 +201,4 @@ canvas.addEventListener('mousedown', () => {
 });
 
 buildLevelButtons();
-renderer.renderIdle();
+engine.stopToMenu();
