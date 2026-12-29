@@ -36,6 +36,7 @@ export class GameEngine {
     this.feedbackTimer = 0;
     this.beatsRemaining = 0;
     this.syncHoldSeconds = 0;
+    this.elapsedSeconds = 0;
     this.inputHandler = null;
     this.isDraggingWeight = false;
   }
@@ -86,6 +87,7 @@ export class GameEngine {
     this.metronome.configure(level.bpm, level.perfectWindowMs, level.goodWindowMs);
     this.beatsRemaining = level.totalBeats;
     this.syncHoldSeconds = 0;
+    this.elapsedSeconds = 0;
     this.beatPulse = 0;
     this.feedbackText = level.name.toUpperCase();
     this.feedbackColor = '#f5b942';
@@ -157,10 +159,21 @@ export class GameEngine {
     if (won) {
       this.audioManager.playLevelComplete();
     }
+    const totalHits = this.player.perfects + this.player.goods + this.player.misses;
+    const accuracyPct = totalHits > 0 ? Math.round(((this.player.perfects + this.player.goods * 0.6) / totalHits) * 100) : 100;
+
+    const achievements = [];
+    if (won && this.levelManager.currentLevel.id === 1) achievements.push('⚒ First Spark');
+    if (accuracyPct >= 85) achievements.push('🎯 Rhythm Master');
+    if (this.player.maxCombo >= 5) achievements.push('🔥 Combo Smith');
+
     this.onLevelEnd({
       won,
       level: this.levelManager.currentLevel,
       score: this.player.score,
+      elapsedSeconds: this.elapsedSeconds,
+      accuracyPct,
+      achievements,
       maxCombo: this.player.maxCombo,
       perfects: this.player.perfects,
       goods: this.player.goods,
@@ -192,6 +205,7 @@ export class GameEngine {
 
   update(deltaMs) {
     const deltaSec = deltaMs / 1000;
+    this.elapsedSeconds += deltaSec;
 
     if (this.inputHandler) {
       const collision = this.hazards.checkPlayerCollision(this.player.x);
@@ -259,6 +273,7 @@ export class GameEngine {
       targetBpm: level.bpm,
       isSynced,
       syncHoldSeconds: this.syncHoldSeconds,
+      elapsedSeconds: this.elapsedSeconds,
       platformOffset,
       hazards: this.hazards.hazards,
       weightPosition: this.metronome.weightPosition,

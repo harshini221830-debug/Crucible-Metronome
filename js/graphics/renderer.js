@@ -115,6 +115,7 @@ export class Renderer {
     targetBpm = 80,
     isSynced = true,
     syncHoldSeconds = 0,
+    elapsedSeconds = 0,
     platformOffset = 0,
     hazards = [],
     weightPosition = 0.65,
@@ -249,6 +250,20 @@ export class Renderer {
     // 7b. Player Character (Forge-Smith)
     this.drawPlayerCharacter(player, accent);
 
+    // Ambient furnace sparks during gameplay
+    if (this.sparksEnabled && Math.random() < 0.18) {
+      this.particles.push({
+        x: width * 0.25 + Math.random() * width * 0.5,
+        y: height - 80,
+        vx: (Math.random() - 0.5) * 28,
+        vy: -45 - Math.random() * 70,
+        life: 0.8 + Math.random() * 0.7,
+        maxLife: 1.5,
+        size: 1.5 + Math.random() * 2,
+        color: Math.random() > 0.4 ? '#ff8c24' : '#ffd166',
+      });
+    }
+
     // 8. Spark particles
     for (const p of this.particles) {
       ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
@@ -265,9 +280,12 @@ export class Renderer {
     ctx.textAlign = 'left';
     ctx.fillText(`Level ${level.id}: ${level.name} — ${env.name}`, 24, 34);
 
+    const totalHits = player.perfects + player.goods + player.misses;
+    const accuracyPct = totalHits > 0 ? Math.round(((player.perfects + player.goods * 0.6) / totalHits) * 100) : 100;
+
     ctx.fillStyle = '#98a2b3';
     ctx.font = '14px "Segoe UI", sans-serif';
-    ctx.fillText(`Target Score: ${level.targetScore}  |  Beats Left: ${beatsRemaining}`, 24, 56);
+    ctx.fillText(`Time: ${elapsedSeconds.toFixed(1)}s  |  Accuracy: ${accuracyPct}%  |  Beats: ${beatsRemaining}`, 24, 56);
 
     // Target vs Actual Cadence readout
     ctx.textAlign = 'right';

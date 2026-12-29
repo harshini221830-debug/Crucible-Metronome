@@ -76,10 +76,11 @@ const engine = new GameEngine({
     hudScore.textContent = score;
     hudCombo.textContent = `${combo}x`;
   },
-  onLevelEnd: ({ won, level, score, maxCombo, perfects, goods, misses }) => {
+  onLevelEnd: ({ won, level, score, elapsedSeconds, accuracyPct, achievements, maxCombo, perfects, goods, misses }) => {
     btnPause.disabled = true;
     resultTitle.textContent = won ? `Level ${level.id} Complete!` : 'Crucible Shattered';
-    resultSummary.textContent = `Score: ${score} (Target: ${level.targetScore}) • Max Combo: ${maxCombo}x • Perfect: ${perfects} | Good: ${goods} | Miss: ${misses}`;
+    const badgeText = achievements && achievements.length > 0 ? ` • Achievements: ${achievements.join(', ')}` : '';
+    resultSummary.textContent = `Score: ${score} • Time: ${elapsedSeconds.toFixed(1)}s • Accuracy: ${accuracyPct}% • Max Combo: ${maxCombo}x (P:${perfects} G:${goods} M:${misses})${badgeText}`;
     btnNextLevel.style.display = won && levelManager.hasNextLevel() ? 'inline-block' : 'none';
     showOverlay(overlayResult);
   },
