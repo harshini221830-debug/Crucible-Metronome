@@ -29,6 +29,7 @@ export class GameEngine {
     this.rafId = null;
     this.beatPulse = 0;
     this.feedbackText = '';
+    this.feedbackSubtext = '';
     this.feedbackColor = '#ffffff';
     this.feedbackTimer = 0;
     this.beatsRemaining = 0;
@@ -112,21 +113,27 @@ export class GameEngine {
     if (this.state !== GAME_STATES.PLAYING) return;
 
     this.player.triggerStrikeAnim();
-    const { judgment } = this.metronome.judgeStrike();
+    const { judgment, offsetMs } = this.metronome.judgeStrike();
     this.player.applyJudgment(judgment);
+
+    const roundedOffset = Math.round(offsetMs);
+    const timingHint = Math.abs(roundedOffset) <= 15 ? 'ON BEAT' : roundedOffset < 0 ? `${Math.abs(roundedOffset)}ms EARLY` : `${roundedOffset}ms LATE`;
 
     if (judgment === 'PERFECT') {
       this.feedbackText = 'PERFECT!';
+      this.feedbackSubtext = timingHint;
       this.feedbackColor = '#f5b942';
       this.audioManager.playHit('perfect');
       this.renderer.spawnSparks(14, '#f5b942');
     } else if (judgment === 'GOOD') {
       this.feedbackText = 'GOOD';
+      this.feedbackSubtext = timingHint;
       this.feedbackColor = '#4ade80';
       this.audioManager.playHit('good');
       this.renderer.spawnSparks(7, '#4ade80');
     } else {
       this.feedbackText = 'MISS';
+      this.feedbackSubtext = timingHint;
       this.feedbackColor = '#f87171';
       this.audioManager.playHit('miss');
     }
@@ -220,6 +227,7 @@ export class GameEngine {
     this.renderer.render({
       level,
       phase: this.metronome.phase,
+      beatIndex: this.metronome.beatIndex,
       bpm: this.metronome.bpm,
       targetBpm: level.bpm,
       isSynced,
@@ -231,6 +239,7 @@ export class GameEngine {
       beatsRemaining: this.beatsRemaining,
       player: this.player,
       feedbackText: this.feedbackTimer > 0 ? this.feedbackText : '',
+      feedbackSubtext: this.feedbackTimer > 0 ? this.feedbackSubtext : '',
       feedbackColor: this.feedbackColor,
     });
   }

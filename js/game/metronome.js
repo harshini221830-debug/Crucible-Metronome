@@ -24,6 +24,8 @@ export class Metronome {
       this.weightPosition = clamped;
       this.bpm = Math.round(this.baseBpm * (1.26 - this.weightPosition * 0.4));
       this.beatIntervalMs = 60000 / this.bpm;
+      // Preserve beat phase across BPM changes for frame-rate-independent consistency
+      this.elapsedMs = (this.beatIndex + this.phase) * this.beatIntervalMs;
       this.weightFeedbackTimer = 0.5;
     }
   }

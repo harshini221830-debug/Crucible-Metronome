@@ -110,6 +110,7 @@ export class Renderer {
   render({
     level,
     phase,
+    beatIndex = 0,
     bpm = 80,
     targetBpm = 80,
     isSynced = true,
@@ -121,6 +122,7 @@ export class Renderer {
     beatsRemaining,
     player,
     feedbackText,
+    feedbackSubtext = '',
     feedbackColor,
   }) {
     const { ctx, width, height } = this;
@@ -283,11 +285,28 @@ export class Renderer {
     ctx.textAlign = 'center';
     ctx.fillText('A/D or ←/→: Move   |   W/S or Drag Weight: Slide Pendulum   |   Space / Click: Strike Beat', width / 2, height - 18);
 
+    // 4-beat measure indicator
+    const activeBeat = beatIndex % 4;
+    for (let b = 0; b < 4; b++) {
+      const bx = cx - 36 + b * 24;
+      const by = cy + 92;
+      ctx.beginPath();
+      ctx.arc(bx, by, b === activeBeat ? 5.5 : 3.5, 0, Math.PI * 2);
+      ctx.fillStyle = b === activeBeat ? '#ffd166' : 'rgba(152, 162, 179, 0.35)';
+      ctx.fill();
+    }
+
     if (feedbackText) {
       ctx.fillStyle = feedbackColor;
       ctx.font = '700 28px "Segoe UI", sans-serif';
       ctx.textAlign = 'center';
       ctx.fillText(feedbackText, cx, cy - 150);
+
+      if (feedbackSubtext) {
+        ctx.fillStyle = '#eef2f7';
+        ctx.font = '600 13px "Segoe UI", sans-serif';
+        ctx.fillText(feedbackSubtext, cx, cy - 128);
+      }
     }
   }
 
