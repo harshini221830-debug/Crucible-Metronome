@@ -153,7 +153,7 @@ export class Renderer {
     this.drawSlagHazards(hazards);
 
     // 6. Moving metal platforms controlled by the metronome
-    this.drawMetalPlatforms(env, accent, platformOffset, isSynced, level.twoLanes);
+    this.drawMetalPlatforms(env, accent, platformOffset, isSynced, level.twoLanes, level.threePlatforms);
 
     // 7. Central Metronome & Crucible Core
     const cx = width / 2;
@@ -209,6 +209,23 @@ export class Renderer {
     ctx.strokeStyle = 'rgba(238, 242, 247, 0.55)';
     ctx.lineWidth = 4;
     ctx.stroke();
+
+    // Secondary counter-swinging pendulum for multi-pendulum levels
+    if (level.multiPendulum) {
+      const subAngle = -swingAngle * 0.85;
+      const spx = cx + Math.sin(subAngle) * (armLen * 0.78);
+      const spy = cy - Math.cos(subAngle) * (armLen * 0.78);
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.lineTo(spx, spy);
+      ctx.strokeStyle = 'rgba(255, 107, 43, 0.5)';
+      ctx.lineWidth = 3;
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(spx, spy, 7, 0, Math.PI * 2);
+      ctx.fillStyle = '#ff6b2b';
+      ctx.fill();
+    }
 
     // Molten-slag pivot cap
     ctx.beginPath();
@@ -320,6 +337,9 @@ export class Renderer {
     this.drawGauge(24, height - 48, 185, 10, player.energy / 100, '#ffd166', 'AVAILABLE ENERGY');
     this.drawGauge(width - 209, height - 82, 185, 10, player.cooling / 100, '#38bdf8', 'COOLING');
     this.drawGauge(width - 209, height - 48, 185, 10, player.integrity / 100, '#4ade80', 'INTEGRITY');
+    if (level.hasPressure) {
+      this.drawGauge(cx - 92, height - 82, 184, 10, player.pressure / 100, '#a855f7', 'PRESSURE');
+    }
 
     const warning = player.getResourceWarning ? player.getResourceWarning() : '';
     if (warning) {
@@ -516,7 +536,7 @@ export class Renderer {
     ctx.globalAlpha = 1;
   }
 
-  drawMetalPlatforms(env, accent, platformOffset = 0, isSynced = true, twoLanes = false) {
+  drawMetalPlatforms(env, accent, platformOffset = 0, isSynced = true, twoLanes = false, threePlatforms = false) {
     const { ctx, width } = this;
     const basePy = env.platformY;
     const platW = 210;
@@ -527,6 +547,10 @@ export class Renderer {
       { x: 50 + platformOffset * 0.5, y: basePy + platformOffset },
       { x: width - 50 - platW - platformOffset * 0.5, y: basePy - platformOffset },
     ];
+
+    if (threePlatforms) {
+      platforms.push({ x: width / 2 - 90 + platformOffset * 0.7, y: 340 - platformOffset * 0.5 });
+    }
 
     if (twoLanes) {
       platforms.push(

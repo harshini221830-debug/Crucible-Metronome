@@ -83,6 +83,9 @@ export class GameEngine {
   startLevel(levelNumber) {
     const level = this.levelManager.loadLevel(levelNumber);
     this.player.reset();
+    if (level.limitedEnergy) {
+      this.player.energy = 70;
+    }
     this.hazards.reset(level.id >= 2 ? 2 : 1);
     this.metronome.configure(level.bpm, level.perfectWindowMs, level.goodWindowMs);
     this.beatsRemaining = level.totalBeats;
@@ -269,7 +272,7 @@ export class GameEngine {
       return;
     }
 
-    this.player.updateResources(deltaSec, isSynced);
+    this.player.updateResources(deltaSec, isSynced, level.hasPressure);
     this.renderer.updateParticles(deltaSec);
     this.onHudUpdate(this.getHudSnapshot());
 

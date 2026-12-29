@@ -15,6 +15,7 @@ export class PlayerState {
     this.heat = 45; // 0..100 (optimal 30..80)
     this.energy = 100; // 0..100
     this.cooling = 85; // 0..100
+    this.pressure = 30; // 0..100
     this.integrity = 100; // 0..100
     this.perfects = 0;
     this.goods = 0;
@@ -96,6 +97,7 @@ export class PlayerState {
       this.heat = Math.min(100, this.heat + 8);
       this.energy = Math.min(100, this.energy + 10);
       this.cooling = Math.min(100, this.cooling + 5);
+      this.pressure = Math.max(0, this.pressure - 12);
       this.integrity = Math.min(100, this.integrity + 2);
       this.perfects += 1;
     } else if (judgment === 'GOOD' && hasEnergy) {
@@ -115,15 +117,18 @@ export class PlayerState {
     }
   }
 
-  updateResources(deltaSec, isSynced) {
+  updateResources(deltaSec, isSynced, hasPressure = false) {
     // Natural cooling & energy regen when platforms are synced
     this.heat = Math.max(0, this.heat - deltaSec * 3.5);
     if (isSynced) {
       this.energy = Math.min(100, this.energy + deltaSec * 4);
       this.cooling = Math.min(100, this.cooling + deltaSec * 2.5);
+      if (hasPressure) this.pressure = Math.max(0, this.pressure - deltaSec * 2);
+    } else if (hasPressure) {
+      this.pressure = Math.min(100, this.pressure + deltaSec * 5);
     }
 
-    // Overheat or cooling failure drains crucible integrity
+    // Overheat, cooling failure, or overpressure drains crucible integrity
     if (this.heat > 85) {
       this.cooling = Math.max(0, this.cooling - deltaSec * 8);
       this.integrity = Math.max(0, this.integrity - deltaSec * 5);
@@ -131,9 +136,13 @@ export class PlayerState {
     if (this.cooling < 20) {
       this.integrity = Math.max(0, this.integrity - deltaSec * 4);
     }
+    if (hasPressure && this.pressure >= 95) {
+      this.integrity = Math.max(0, this.integrity - deltaSec * 6);
+    }
   }
 
   getResourceWarning() {
+    if (this.pressure >= 90) return '⚠ PRESSURE CRITICAL!';
     if (this.heat > 85) return '⚠ OVERHEAT! COOLING STRESSED';
     if (this.cooling < 20) return '⚠ COOLING CRITICAL!';
     if (this.energy < 15) return '⚠ LOW ENERGY!';
