@@ -32,6 +32,47 @@ export class GameEngine {
     this.feedbackColor = '#ffffff';
     this.feedbackTimer = 0;
     this.beatsRemaining = 0;
+    this.inputHandler = null;
+    this.isDraggingWeight = false;
+  }
+
+  setInputHandler(inputHandler) {
+    this.inputHandler = inputHandler;
+  }
+
+  getPendulumWeightCoords() {
+    const cx = 480;
+    const cy = 275;
+    const armLen = 136 * this.metronome.weightPosition;
+    const swingAngle = Math.sin(this.metronome.phase * Math.PI * 2) * 0.55;
+    return {
+      cx,
+      cy,
+      wx: cx + Math.sin(swingAngle) * armLen,
+      wy: cy - Math.cos(swingAngle) * armLen,
+    };
+  }
+
+  tryStartWeightDrag(x, y) {
+    if (this.state !== GAME_STATES.PLAYING) return false;
+    const { wx, wy } = this.getPendulumWeightCoords();
+    const dist = Math.hypot(x - wx, y - wy);
+    if (dist <= 26) {
+      this.isDraggingWeight = true;
+      return true;
+    }
+    return false;
+  }
+
+  updateWeightDrag(x, y) {
+    if (!this.isDraggingWeight) return;
+    const { cx, cy } = this.getPendulumWeightCoords();
+    const dist = Math.hypot(x - cx, y - cy);
+    this.metronome.setWeightPosition(dist / 136);
+  }
+
+  endWeightDrag() {
+    this.isDraggingWeight = false;
   }
 
   startLevel(levelNumber) {
@@ -68,8 +109,9 @@ export class GameEngine {
   }
 
   handleStrike() {
-    if (this.state !== 'PLAYING') return;
+    if (this.state !== GAME_STATES.PLAYING) return;
 
+    this.player.triggerStrikeAnim();
     const { judgment } = this.metronome.judgeStrike();
     this.player.applyJudgment(judgment);
 
@@ -137,6 +179,15 @@ export class GameEngine {
 
   update(deltaMs) {
     const deltaSec = deltaMs / 1000;
+
+    if (this.inputHandler) {
+      this.player.updateMovement(deltaSec, this.inputHandler.getMoveDirection());
+      const slideDir = this.inputHandler.getWeightSlideDirection();
+      if (slideDir !== 0) {
+        this.metronome.slideWeight(slideDir * deltaSec * 0.9);
+      }
+    }
+
     const newBeat = this.metronome.update(deltaMs);
 
     if (newBeat) {
@@ -164,6 +215,8 @@ export class GameEngine {
     this.renderer.render({
       level: this.levelManager.currentLevel,
       phase: this.metronome.phase,
+      weightPosition: this.metronome.weightPosition,
+      isDraggingWeight: this.isDraggingWeight,
       beatPulse: this.beatPulse,
       beatsRemaining: this.beatsRemaining,
       player: this.player,

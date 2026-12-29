@@ -107,7 +107,7 @@ export class Renderer {
     ctx.globalAlpha = 1;
   }
 
-  render({ level, phase, beatPulse, beatsRemaining, player, feedbackText, feedbackColor }) {
+  render({ level, phase, weightPosition = 0.65, isDraggingWeight = false, beatPulse, beatsRemaining, player, feedbackText, feedbackColor }) {
     const { ctx, width, height } = this;
     const env = level.environment;
     const accent = level.accentColor || '#ff6b2b';
@@ -175,7 +175,7 @@ export class Renderer {
     ctx.fillStyle = coreGrad;
     ctx.fill();
 
-    // Metronome pendulum arm
+    // Metronome pendulum arm & slidable weight
     const swingAngle = Math.sin(phase * Math.PI * 2) * 0.55;
     const armLen = 136;
     const px = cx + Math.sin(swingAngle) * armLen;
@@ -188,10 +188,28 @@ export class Renderer {
     ctx.lineWidth = 3;
     ctx.stroke();
 
+    const wLen = armLen * weightPosition;
+    const wx = cx + Math.sin(swingAngle) * wLen;
+    const wy = cy - Math.cos(swingAngle) * wLen;
+
+    if (isDraggingWeight) {
+      ctx.beginPath();
+      ctx.arc(wx, wy, 15, 0, Math.PI * 2);
+      ctx.strokeStyle = '#ffd166';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+    }
+
     ctx.beginPath();
-    ctx.arc(px, py, 8, 0, Math.PI * 2);
-    ctx.fillStyle = '#ffd166';
+    ctx.arc(wx, wy, 10, 0, Math.PI * 2);
+    ctx.fillStyle = isDraggingWeight ? '#fff3b0' : '#ffd166';
     ctx.fill();
+    ctx.strokeStyle = '#ff6b2b';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    // 7b. Player Character (Forge-Smith)
+    this.drawPlayerCharacter(player, accent);
 
     // 8. Spark particles
     for (const p of this.particles) {
@@ -215,6 +233,12 @@ export class Renderer {
 
     this.drawGauge(24, height - 54, 200, 12, player.heat / 100, '#ff6b2b', 'CRUCIBLE HEAT');
     this.drawGauge(width - 224, height - 54, 200, 12, player.integrity / 100, '#4ade80', 'INTEGRITY');
+
+    // On-screen interaction instructions
+    ctx.fillStyle = 'rgba(152, 162, 179, 0.85)';
+    ctx.font = '12px "Segoe UI", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('A/D or ←/→: Move   |   W/S or Drag Weight: Slide Pendulum   |   Space / Click: Strike Beat', width / 2, height - 18);
 
     if (feedbackText) {
       ctx.fillStyle = feedbackColor;
@@ -422,5 +446,50 @@ export class Renderer {
     ctx.strokeStyle = '#333c4f';
     ctx.lineWidth = 1;
     ctx.strokeRect(x, y, w, h);
+  }
+
+  drawPlayerCharacter(player, accent) {
+    const { ctx } = this;
+    const bob = Math.abs(Math.sin(player.walkCycle)) * 4;
+    const px = player.x;
+    const py = player.y - bob;
+
+    ctx.save();
+    ctx.translate(px, py);
+    ctx.scale(player.facing, 1);
+
+    // Shadow
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.45)';
+    ctx.beginPath();
+    ctx.ellipse(0, 20 + bob, 16, 5, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Body (dark metallic armor)
+    ctx.fillStyle = '#2b3240';
+    ctx.fillRect(-10, -10, 20, 26);
+    ctx.strokeStyle = accent;
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(-10, -10, 20, 26);
+
+    // Visor / Head
+    ctx.fillStyle = '#181c24';
+    ctx.beginPath();
+    ctx.arc(0, -18, 9, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#ffd166';
+    ctx.fillRect(2, -20, 6, 3);
+
+    // Forge Hammer
+    ctx.save();
+    ctx.translate(8, -2);
+    const swing = player.strikeAnim > 0 ? Math.sin(player.strikeAnim * Math.PI) * 1.4 : -0.35;
+    ctx.rotate(swing);
+    ctx.fillStyle = '#98a2b3';
+    ctx.fillRect(0, -2, 20, 4);
+    ctx.fillStyle = accent;
+    ctx.fillRect(16, -7, 8, 14);
+    ctx.restore();
+
+    ctx.restore();
   }
 }

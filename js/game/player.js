@@ -1,8 +1,10 @@
 /**
- * Tracks player score, combo, crucible heat, and integrity.
+ * Tracks player score, combo, crucible heat, integrity,
+ * and smooth 2D character movement & animation state.
  */
 export class PlayerState {
   constructor() {
+    this.bounds = { minX: 68, maxX: 892 };
     this.reset();
   }
 
@@ -15,6 +17,51 @@ export class PlayerState {
     this.perfects = 0;
     this.goods = 0;
     this.misses = 0;
+
+    // Character physics & animation
+    this.x = 480;
+    this.y = 432;
+    this.vx = 0;
+    this.speed = 320;
+    this.facing = 1; // 1 = right, -1 = left
+    this.walkCycle = 0;
+    this.strikeAnim = 0; // 0..1
+  }
+
+  updateMovement(deltaSec, moveDir) {
+    const targetVx = moveDir * this.speed;
+    const accel = 14;
+    this.vx += (targetVx - this.vx) * Math.min(1, accel * deltaSec);
+
+    if (Math.abs(this.vx) < 2 && moveDir === 0) {
+      this.vx = 0;
+    }
+
+    this.x += this.vx * deltaSec;
+
+    // Collision boundaries
+    if (this.x < this.bounds.minX) {
+      this.x = this.bounds.minX;
+      this.vx = 0;
+    } else if (this.x > this.bounds.maxX) {
+      this.x = this.bounds.maxX;
+      this.vx = 0;
+    }
+
+    if (moveDir !== 0) {
+      this.facing = moveDir > 0 ? 1 : -1;
+      this.walkCycle += deltaSec * 12;
+    } else {
+      this.walkCycle = 0;
+    }
+
+    if (this.strikeAnim > 0) {
+      this.strikeAnim = Math.max(0, this.strikeAnim - deltaSec * 5);
+    }
+  }
+
+  triggerStrikeAnim() {
+    this.strikeAnim = 1;
   }
 
   applyJudgment(judgment) {

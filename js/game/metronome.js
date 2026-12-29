@@ -13,6 +13,15 @@ export class Metronome {
     this.beatIndex = 0;
     this.phase = 0; // 0..1 within current beat
     this.lastJudgedBeat = -1;
+    this.weightPosition = 0.65; // 0.25..1.0 along pendulum arm
+  }
+
+  setWeightPosition(pos) {
+    this.weightPosition = Math.max(0.25, Math.min(1.0, pos));
+  }
+
+  slideWeight(delta) {
+    this.setWeightPosition(this.weightPosition + delta);
   }
 
   configure(bpm, perfectWindowMs = 65, goodWindowMs = 135) {

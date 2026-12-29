@@ -178,7 +178,7 @@ btnMute.addEventListener('click', () => {
   btnMute.textContent = muted ? '🔇 Muted' : '🔊 Sound On';
 });
 
-new InputHandler(canvas, {
+const inputHandler = new InputHandler(canvas, {
   onStrike: () => {
     if (engine.state === GAME_STATES.PLAYING) {
       engine.handleStrike();
@@ -193,7 +193,12 @@ new InputHandler(canvas, {
       engine.resume();
     }
   },
+  onWeightDragStart: (x, y) => engine.tryStartWeightDrag(x, y),
+  onWeightDragMove: (x, y) => engine.updateWeightDrag(x, y),
+  onWeightDragEnd: () => engine.endWeightDrag(),
 });
+
+engine.setInputHandler(inputHandler);
 
 buildLevelButtons();
 engine.stopToMenu();
