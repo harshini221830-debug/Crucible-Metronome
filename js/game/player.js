@@ -4,7 +4,8 @@
  */
 export class PlayerState {
   constructor() {
-    this.bounds = { minX: 68, maxX: 892 };
+    this.bounds = { minX: 44, maxX: 916, minY: 220, maxY: 440 };
+    this.halfWidth = 14;
     this.reset();
   }
 
@@ -40,7 +41,8 @@ export class PlayerState {
     this.gravitySwitches += 1;
   }
 
-  updateMovement(deltaSec, moveDir) {
+  updateMovement(deltaSec, moveDir, solidHazards = []) {
+    const prevX = this.x;
     const targetVx = moveDir * this.speed;
     const accel = 14;
     this.vx += (targetVx - this.vx) * Math.min(1, accel * deltaSec);
@@ -51,7 +53,25 @@ export class PlayerState {
 
     this.x += this.vx * deltaSec;
 
-    // Collision boundaries
+    // Solid-surface directional collision against HARDENED slag crusts
+    if (!this.gravityRotated) {
+      for (const h of solidHazards) {
+        if (h.stage !== 'HARDENED') continue;
+        const leftEdge = h.x - this.halfWidth;
+        const rightEdge = h.x + h.width + this.halfWidth;
+        if (this.x > leftEdge && this.x < rightEdge) {
+          if (prevX <= leftEdge) {
+            this.x = leftEdge;
+            this.vx = 0;
+          } else if (prevX >= rightEdge) {
+            this.x = rightEdge;
+            this.vx = 0;
+          }
+        }
+      }
+    }
+
+    // Rail & pillar collision boundaries
     if (this.x < this.bounds.minX) {
       this.x = this.bounds.minX;
       this.vx = 0;

@@ -238,7 +238,7 @@ export class GameEngine {
     if (this.inputHandler) {
       const collision = this.hazards.checkPlayerCollision(this.player.x);
       this.player.speed = 320 * collision.speedMultiplier;
-      this.player.updateMovement(deltaSec, this.inputHandler.getMoveDirection());
+      this.player.updateMovement(deltaSec, this.inputHandler.getMoveDirection(), this.hazards.hazards);
       const slideDir = this.inputHandler.getWeightSlideDirection();
       if (slideDir !== 0) {
         this.metronome.slideWeight(slideDir * deltaSec * 0.9);
