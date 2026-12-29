@@ -276,8 +276,18 @@ export class Renderer {
     ctx.fillText(isSynced ? '● PLATFORMS SYNCED' : '○ ADJUST WEIGHT TO SYNC', width - 24, 54);
     ctx.textAlign = 'left';
 
-    this.drawGauge(24, height - 54, 200, 12, player.heat / 100, '#ff6b2b', 'CRUCIBLE HEAT');
-    this.drawGauge(width - 224, height - 54, 200, 12, player.integrity / 100, '#4ade80', 'INTEGRITY');
+    this.drawGauge(24, height - 82, 185, 10, player.heat / 100, '#ff6b2b', 'MOLTEN-SLAG HEAT');
+    this.drawGauge(24, height - 48, 185, 10, player.energy / 100, '#ffd166', 'AVAILABLE ENERGY');
+    this.drawGauge(width - 209, height - 82, 185, 10, player.cooling / 100, '#38bdf8', 'COOLING');
+    this.drawGauge(width - 209, height - 48, 185, 10, player.integrity / 100, '#4ade80', 'INTEGRITY');
+
+    const warning = player.getResourceWarning ? player.getResourceWarning() : '';
+    if (warning) {
+      ctx.fillStyle = '#f87171';
+      ctx.font = '700 13px "Segoe UI", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(warning, cx, height - 42);
+    }
 
     // On-screen interaction instructions
     ctx.fillStyle = 'rgba(152, 162, 179, 0.85)';

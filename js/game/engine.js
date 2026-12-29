@@ -213,9 +213,15 @@ export class GameEngine {
 
     this.beatPulse = Math.max(0, this.beatPulse - deltaSec * 3.5);
     this.feedbackTimer = Math.max(0, this.feedbackTimer - deltaSec);
-    this.player.coolDown(deltaSec);
+    const level = this.levelManager.currentLevel;
+    const isSynced = Math.abs(this.metronome.bpm - level.bpm) <= 4;
+    this.player.updateResources(deltaSec, isSynced);
     this.renderer.updateParticles(deltaSec);
     this.onHudUpdate(this.getHudSnapshot());
+
+    if (this.player.integrity <= 0) {
+      this.finishLevel(false);
+    }
   }
 
   render() {

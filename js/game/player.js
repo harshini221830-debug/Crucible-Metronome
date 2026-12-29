@@ -12,7 +12,9 @@ export class PlayerState {
     this.score = 0;
     this.combo = 0;
     this.maxCombo = 0;
-    this.heat = 0; // 0..100
+    this.heat = 45; // 0..100 (optimal 30..80)
+    this.energy = 100; // 0..100
+    this.cooling = 85; // 0..100
     this.integrity = 100; // 0..100
     this.perfects = 0;
     this.goods = 0;
@@ -65,28 +67,60 @@ export class PlayerState {
   }
 
   applyJudgment(judgment) {
-    if (judgment === 'PERFECT') {
+    // Low energy penalizes strike effectiveness
+    const hasEnergy = this.energy >= 4;
+    this.energy = Math.max(0, this.energy - 4);
+
+    if (judgment === 'PERFECT' && hasEnergy) {
       this.combo += 1;
       this.maxCombo = Math.max(this.maxCombo, this.combo);
-      this.score += 100 + this.combo * 10;
-      this.heat = Math.min(100, this.heat + 12);
+      const heatBonus = this.heat >= 30 && this.heat <= 80 ? 1.25 : 1;
+      this.score += Math.round((100 + this.combo * 10) * heatBonus);
+      this.heat = Math.min(100, this.heat + 8);
+      this.energy = Math.min(100, this.energy + 10);
+      this.cooling = Math.min(100, this.cooling + 5);
       this.integrity = Math.min(100, this.integrity + 2);
       this.perfects += 1;
-    } else if (judgment === 'GOOD') {
+    } else if (judgment === 'GOOD' && hasEnergy) {
       this.combo += 1;
       this.maxCombo = Math.max(this.maxCombo, this.combo);
       this.score += 50 + this.combo * 5;
-      this.heat = Math.min(100, this.heat + 6);
+      this.heat = Math.min(100, this.heat + 5);
+      this.energy = Math.min(100, this.energy + 5);
+      this.cooling = Math.min(100, this.cooling + 2);
       this.goods += 1;
     } else {
       this.combo = 0;
-      this.heat = Math.max(0, this.heat - 10);
-      this.integrity = Math.max(0, this.integrity - 15);
+      this.heat = Math.max(0, this.heat - 8);
+      this.cooling = Math.max(0, this.cooling - 10);
+      this.integrity = Math.max(0, this.integrity - 14);
       this.misses += 1;
     }
   }
 
-  coolDown(deltaSec) {
-    this.heat = Math.max(0, this.heat - deltaSec * 4);
+  updateResources(deltaSec, isSynced) {
+    // Natural cooling & energy regen when platforms are synced
+    this.heat = Math.max(0, this.heat - deltaSec * 3.5);
+    if (isSynced) {
+      this.energy = Math.min(100, this.energy + deltaSec * 4);
+      this.cooling = Math.min(100, this.cooling + deltaSec * 2.5);
+    }
+
+    // Overheat or cooling failure drains crucible integrity
+    if (this.heat > 85) {
+      this.cooling = Math.max(0, this.cooling - deltaSec * 8);
+      this.integrity = Math.max(0, this.integrity - deltaSec * 5);
+    }
+    if (this.cooling < 20) {
+      this.integrity = Math.max(0, this.integrity - deltaSec * 4);
+    }
+  }
+
+  getResourceWarning() {
+    if (this.heat > 85) return '⚠ OVERHEAT! COOLING STRESSED';
+    if (this.cooling < 20) return '⚠ COOLING CRITICAL!';
+    if (this.energy < 15) return '⚠ LOW ENERGY!';
+    if (this.heat < 20) return '⚠ SLAG COOLING!';
+    return '';
   }
 }
