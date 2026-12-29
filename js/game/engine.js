@@ -86,7 +86,7 @@ export class GameEngine {
     if (level.limitedEnergy) {
       this.player.energy = 70;
     }
-    this.hazards.reset(level.id >= 2 ? 2 : 1);
+    this.hazards.reset(level.id);
     this.metronome.configure(level.bpm, level.perfectWindowMs, level.goodWindowMs);
     this.beatsRemaining = level.totalBeats;
     this.syncHoldSeconds = 0;
@@ -170,6 +170,10 @@ export class GameEngine {
     if (won && this.levelManager.currentLevel.id === 2 && this.player.gravitySwitches >= 3) {
       this.player.score += 300;
       achievements.push('🌀 Gravity Adept (+300)');
+    }
+    if (won && this.levelManager.currentLevel.id === 3 && this.player.pressure < 50 && this.player.maxCombo >= 6) {
+      this.player.score += 500;
+      achievements.push('⚡ Master of Pressure (+500)');
     }
     if (accuracyPct >= 85) achievements.push('🎯 Rhythm Master');
     if (this.player.maxCombo >= 5) achievements.push('🔥 Combo Smith');

@@ -67,6 +67,7 @@ export const LEVELS = [
     targetTempos: [120, 140, 110],
     threePlatforms: true,
     multiPendulum: true,
+    hasGravityRotate: true,
     limitedEnergy: true,
     hasPressure: true,
     guidedHint: '3 Platforms & Multi-Pendulum! Sync all 3 platforms & vent pressure.',

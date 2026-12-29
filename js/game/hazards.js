@@ -13,6 +13,9 @@ export class HazardManager {
       { id: 1, x: 210, width: 110, stage: 'CLEARED', timer: 3.0, hp: strength },
       { id: 2, x: 640, width: 110, stage: 'CLEARED', timer: 6.0, hp: strength },
     ];
+    if (strength >= 3) {
+      this.hazards.push({ id: 3, x: 425, width: 110, stage: 'CLEARED', timer: 4.5, hp: strength });
+    }
   }
 
   update(deltaSec) {
