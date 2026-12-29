@@ -215,7 +215,9 @@ export class GameEngine {
     this.renderer.render({
       level: this.levelManager.currentLevel,
       phase: this.metronome.phase,
+      bpm: this.metronome.bpm,
       weightPosition: this.metronome.weightPosition,
+      weightFeedback: this.metronome.weightFeedbackTimer,
       isDraggingWeight: this.isDraggingWeight,
       beatPulse: this.beatPulse,
       beatsRemaining: this.beatsRemaining,
@@ -230,7 +232,7 @@ export class GameEngine {
     return {
       levelNumber: level ? level.id : 1,
       totalLevels: this.levelManager.getTotalLevels(),
-      bpm: level ? level.bpm : 80,
+      bpm: this.metronome.bpm,
       score: this.player.score,
       combo: this.player.combo,
     };

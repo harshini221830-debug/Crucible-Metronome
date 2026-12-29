@@ -4,6 +4,7 @@
  */
 export class Metronome {
   constructor(bpm = 80, perfectWindowMs = 65, goodWindowMs = 135) {
+    this.baseBpm = bpm;
     this.bpm = bpm;
     this.perfectWindowMs = perfectWindowMs;
     this.goodWindowMs = goodWindowMs;
@@ -14,10 +15,17 @@ export class Metronome {
     this.phase = 0; // 0..1 within current beat
     this.lastJudgedBeat = -1;
     this.weightPosition = 0.65; // 0.25..1.0 along pendulum arm
+    this.weightFeedbackTimer = 0;
   }
 
   setWeightPosition(pos) {
-    this.weightPosition = Math.max(0.25, Math.min(1.0, pos));
+    const clamped = Math.max(0.25, Math.min(1.0, pos));
+    if (Math.abs(clamped - this.weightPosition) > 0.001) {
+      this.weightPosition = clamped;
+      this.bpm = Math.round(this.baseBpm * (1.26 - this.weightPosition * 0.4));
+      this.beatIntervalMs = 60000 / this.bpm;
+      this.weightFeedbackTimer = 0.5;
+    }
   }
 
   slideWeight(delta) {
@@ -25,9 +33,11 @@ export class Metronome {
   }
 
   configure(bpm, perfectWindowMs = 65, goodWindowMs = 135) {
+    this.baseBpm = bpm;
     this.bpm = bpm;
     this.perfectWindowMs = perfectWindowMs;
     this.goodWindowMs = goodWindowMs;
+    this.weightPosition = 0.65;
     this.beatIntervalMs = 60000 / this.bpm;
     this.reset();
   }
@@ -45,6 +55,9 @@ export class Metronome {
    */
   update(deltaMs) {
     this.elapsedMs += deltaMs;
+    if (this.weightFeedbackTimer > 0) {
+      this.weightFeedbackTimer = Math.max(0, this.weightFeedbackTimer - deltaMs / 1000);
+    }
     const currentBeat = Math.floor(this.elapsedMs / this.beatIntervalMs);
     this.phase = (this.elapsedMs % this.beatIntervalMs) / this.beatIntervalMs;
 

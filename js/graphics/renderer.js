@@ -107,7 +107,19 @@ export class Renderer {
     ctx.globalAlpha = 1;
   }
 
-  render({ level, phase, weightPosition = 0.65, isDraggingWeight = false, beatPulse, beatsRemaining, player, feedbackText, feedbackColor }) {
+  render({
+    level,
+    phase,
+    bpm = 80,
+    weightPosition = 0.65,
+    weightFeedback = 0,
+    isDraggingWeight = false,
+    beatPulse,
+    beatsRemaining,
+    player,
+    feedbackText,
+    feedbackColor,
+  }) {
     const { ctx, width, height } = this;
     const env = level.environment;
     const accent = level.accentColor || '#ff6b2b';
@@ -175,38 +187,56 @@ export class Renderer {
     ctx.fillStyle = coreGrad;
     ctx.fill();
 
-    // Metronome pendulum arm & slidable weight
+    // Metronome pendulum arm & slidable molten-slag weight
     const swingAngle = Math.sin(phase * Math.PI * 2) * 0.55;
     const armLen = 136;
     const px = cx + Math.sin(swingAngle) * armLen;
     const py = cy - Math.cos(swingAngle) * armLen;
 
+    // Graduated pendulum arm
     ctx.beginPath();
     ctx.moveTo(cx, cy);
     ctx.lineTo(px, py);
-    ctx.strokeStyle = 'rgba(238, 242, 247, 0.5)';
-    ctx.lineWidth = 3;
+    ctx.strokeStyle = 'rgba(238, 242, 247, 0.55)';
+    ctx.lineWidth = 4;
     ctx.stroke();
 
+    // Molten-slag pivot cap
+    ctx.beginPath();
+    ctx.arc(cx, cy, 10, 0, Math.PI * 2);
+    ctx.fillStyle = env.slagColor;
+    ctx.fill();
+    ctx.strokeStyle = '#ffd166';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    // Slidable weight
     const wLen = armLen * weightPosition;
     const wx = cx + Math.sin(swingAngle) * wLen;
     const wy = cy - Math.cos(swingAngle) * wLen;
 
-    if (isDraggingWeight) {
+    if (isDraggingWeight || weightFeedback > 0) {
+      const pulseAlpha = isDraggingWeight ? 0.9 : Math.min(1, weightFeedback * 2);
       ctx.beginPath();
-      ctx.arc(wx, wy, 15, 0, Math.PI * 2);
-      ctx.strokeStyle = '#ffd166';
-      ctx.lineWidth = 2;
+      ctx.arc(wx, wy, 17 + (1 - pulseAlpha) * 6, 0, Math.PI * 2);
+      ctx.strokeStyle = `rgba(255, 209, 102, ${pulseAlpha})`;
+      ctx.lineWidth = 2.5;
       ctx.stroke();
     }
 
     ctx.beginPath();
     ctx.arc(wx, wy, 10, 0, Math.PI * 2);
-    ctx.fillStyle = isDraggingWeight ? '#fff3b0' : '#ffd166';
+    ctx.fillStyle = isDraggingWeight || weightFeedback > 0 ? '#fff3b0' : '#ffd166';
     ctx.fill();
     ctx.strokeStyle = '#ff6b2b';
     ctx.lineWidth = 2;
     ctx.stroke();
+
+    // Current tempo display on the metronome mechanism
+    ctx.fillStyle = weightFeedback > 0 ? '#ffd166' : '#eef2f7';
+    ctx.font = '700 15px "Segoe UI", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(`${bpm} BPM`, cx, cy + 72);
 
     // 7b. Player Character (Forge-Smith)
     this.drawPlayerCharacter(player, accent);
